@@ -1,0 +1,95 @@
+medtrack-companion/
+├── index.html          (MedTrack UI + Auth overlay)
+├── package.json        (Vite + Firebase SDK)
+├── vite.config.js
+├── vercel.json
+├── .env.example        (Firebase config template)
+├── .gitignore
+├── src/
+│   ├── firebase.js     (Firebase init & GoogleAuthProvider)
+│   └── main.js         (Auth state, Sign-in/Sign-out & app bootstrap)
+└── README.md
+{
+"name": "medtrack-companion",
+"private": true,
+"version": "1.0.0",
+"type": "module",
+"scripts": {
+"dev": "vite",
+"build": "vite build",
+"preview": "vite preview"
+},
+"dependencies": {
+"firebase": "^11.0.0"
+},
+"devDependencies": {
+"vite": "^6.0.0"
+}
+}
+env.example:
+VITE_FIREBASE_API_KEY=your_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
+.gitignore:
+node_modules
+dist
+.env
+.env.local
+import { initializeApp } from "firebase/app";
+import {
+getAuth,
+GoogleAuthProvider,
+signInWithPopup,
+signOut,
+onAuthStateChanged
+} from "firebase/auth";
+const firebaseConfig = {
+apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+appId: import.meta.env.VITE_FIREBASE_APP_ID
+};
+const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+export const signInWithGoogle = () => signInWithPopup(auth, googleProvider);
+export const logOut = () => signOut(auth);
+export { onAuthStateChanged };
+import { auth, signInWithGoogle, logOut, onAuthStateChanged } from "./firebase.js";
+const loginBtn = document.getElementById("google-login-btn");
+const logoutBtn = document.getElementById("logout-btn");
+const authScreen = document.getElementById("auth-screen");
+const appContent = document.getElementById("app-content");
+const userNameEl = document.getElementById("user-name");
+const authErrorEl = document.getElementById("auth-error");
+loginBtn?.addEventListener("click", async () => {
+if (authErrorEl) authErrorEl.textContent = "";
+try {
+await signInWithGoogle();
+} catch (err) {
+if (authErrorEl) authErrorEl.textContent = err.message || "Sign-in failed.";
+}
+});
+logoutBtn?.addEventListener("click", async () => {
+await logOut();
+});
+onAuthStateChanged(auth, (user) => {
+if (user) {
+authScreen?.classList.add("hidden");
+appContent?.classList.remove("hidden");
+if (userNameEl) userNameEl.textContent = user.displayName || user.email || "User";
+} else {
+authScreen?.classList.remove("hidden");
+appContent?.classList.add("hidden");
+}
+});
+vite.config.js:
+import { defineConfig } from "vite";
+export default defineConfig({ build: { outDir: "dist" } });
+vercel.json:
+{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
