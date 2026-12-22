@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "medtrack-app-blue.vercel",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "medtrack-app-blue.vercel",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "app.vercel.medtrack.rajj4twa",
+  "description": "Your caring health tracker you're caring health tracker"
+}

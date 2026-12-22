@@ -3,11 +3,2300 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MedTrack Companion</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"/>
+  <title>MedTrack — Personal Medication & Care Companion</title>
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="Personal medication reminder, daily routine tracker, voice care companion, and emergency SOS card." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MedTrack" />
+  <link id="appManifestLink" rel="manifest" href="./manifest.json" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            tealbrand: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              200: '#99F6E4',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+              900: '#134E4A',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes floatUpFade {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.85);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-48px) scale(1.25);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-96px) scale(1);
+      }
+    }
+    .emoji-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 2.25rem;
+      animation: floatUpFade 1.25s ease-out forwards;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+    .sos-pulse {
+      animation: softPulse 2.4s infinite;
+    }
+  </style>
 </head>
-<body class="bg-gray-100 font-sans">
-  <div id="app"></div>
-  <script type="module" src="/src/main.js"></script>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION & QUICK CONTROLS ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- App Title with Serene Christ Logo Badge -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-tealbrand-800 to-tealbrand-900 text-amber-100 flex items-center justify-center shadow-sm border border-amber-300/50 shrink-0" title="Peace & Care">
+          <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Serene pose of Christ">
+            <!-- Warm Gold Sacred Halo -->
+            <circle cx="24" cy="14" r="10.5" stroke="#FBBF24" stroke-width="1.5" stroke-opacity="0.9" />
+            <circle cx="24" cy="14" r="8.2" stroke="#FDE68A" stroke-width="0.7" stroke-dasharray="2 2" stroke-opacity="0.7" />
+            <!-- Gentle Flowing Hair -->
+            <path d="M18.2 14.5C17.4 17.8 16.8 21.2 17.5 23.6" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M29.8 14.5C30.6 17.8 31.2 21.2 30.5 23.6" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round" />
+            <!-- Calm Face -->
+            <path d="M20 13.5C20 10.9 21.8 9.2 24 9.2C26.2 9.2 28 10.9 28 13.5C28 16.4 26.2 18.6 24 18.6C21.8 18.6 20 16.4 20 13.5Z" fill="#FFFBEB" fill-opacity="0.16" stroke="#FEF3C7" stroke-width="1.5" />
+            <!-- Serene Closed Eyes & Gentle Expression -->
+            <path d="M21.6 13.4C22.1 13.9 22.8 13.9 23.2 13.4" stroke="#FEF3C7" stroke-width="1.1" stroke-linecap="round" />
+            <path d="M24.8 13.4C25.2 13.9 25.9 13.9 26.4 13.4" stroke="#FEF3C7" stroke-width="1.1" stroke-linecap="round" />
+            <path d="M23.1 16.2C23.6 16.6 24.4 16.6 24.9 16.2" stroke="#FEF3C7" stroke-width="1.1" stroke-linecap="round" />
+            <!-- Flowing Robe & Peaceful Welcoming Arms -->
+            <path d="M11 33.5C13.5 28.2 17.6 23.8 21.5 22.2H26.5C30.4 23.8 34.5 28.2 37 33.5" stroke="#FEF3C7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19.5 23.2L17.2 39.5H30.8L28.5 23.2" fill="#FFFBEB" fill-opacity="0.12" stroke="#FDE68A" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M21.5 27.5C22.6 28.8 25.4 28.8 26.5 27.5" stroke="#FEF3C7" stroke-width="1.3" stroke-linecap="round" />
+            <circle cx="24" cy="26.2" r="1.4" fill="#FBBF24" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-tight">MedTrack</h1>
+          <p class="text-xs text-slate-500 font-medium">Personal Medication & Care Companion</p>
+        </div>
+      </div>
+
+      <!-- Header Quick Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" data-action="open-modal" data-target="musicModal" class="px-3 py-2 rounded-xl bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+          <span>🎵</span>
+          <span class="hidden sm:inline">Music</span>
+        </button>
+
+        <button type="button" id="soundToggleBtn" data-action="toggle-sound" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+          <span id="soundIcon">🔔</span>
+          <span id="soundLabel" class="hidden md:inline">Sound On</span>
+        </button>
+
+        <button type="button" id="voiceToggleBtn" data-action="toggle-voice" class="px-3 py-2 rounded-xl bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+          <span id="voiceIcon">🗣️</span>
+          <span id="voiceLabel" class="hidden md:inline">Voice On</span>
+        </button>
+
+        <button type="button" data-action="test-reminder" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition active:scale-95 cursor-pointer">
+          Test Reminder
+        </button>
+
+        <button type="button" data-action="open-sos" class="sos-pulse px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-extrabold tracking-wide flex items-center gap-1 shadow-sm transition active:scale-95 cursor-pointer">
+          <span>🆘</span>
+          <span>SOS</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-20 space-y-5">
+
+    <!-- Warm Time-of-Day Blessing Banner -->
+    <section class="bg-gradient-to-r from-tealbrand-50 via-white to-amber-50/70 rounded-2xl px-4 py-3 border border-tealbrand-200/80 shadow-2xs flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="greetingEmoji" class="text-xl shrink-0">🙏</span>
+        <p id="greetingBannerText" class="text-xs sm:text-sm font-bold text-tealbrand-950 truncate">
+          Good evening! Have a peaceful time, God bless you.
+        </p>
+      </div>
+      <button type="button" data-action="speak-greeting-now" title="Listen to blessing" class="shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-tealbrand-50 text-tealbrand-800 border border-tealbrand-200 text-xs font-bold flex items-center gap-1 shadow-2xs transition active:scale-95 cursor-pointer">
+        <span>🔊</span>
+        <span>Listen</span>
+      </button>
+    </section>
+
+    <!-- Dashboard Summary Stats -->
+    <section class="grid grid-cols-2 gap-3">
+      <!-- Streak -->
+      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Care Streak</p>
+          <p class="text-2xl font-extrabold text-slate-900 mt-0.5"><span id="streakCount">0</span> <span class="text-sm font-semibold text-slate-600">Day Streak</span></p>
+          <p class="text-xs text-tealbrand-700 font-medium mt-1" id="streakSubtext">Ready for your first dose</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl shrink-0">
+          🔥
+        </div>
+      </div>
+
+      <!-- Daily Progress -->
+      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today's Doses</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-0.5"><span id="takenTodayCount">0</span>/<span id="totalTodayCount">0</span> <span class="text-sm font-semibold text-slate-600">Taken today</span></p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-tealbrand-50 flex items-center justify-center text-2xl shrink-0">
+            ✅
+          </div>
+        </div>
+        <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden mt-2.5">
+          <div id="progressBarFill" class="bg-tealbrand-700 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Post-Dose Feeling Check-in Bar -->
+    <section id="moodCheckinBanner" class="hidden bg-tealbrand-800 text-white rounded-2xl p-4 shadow-md transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold flex items-center gap-1.5">
+            <span>🎉 Great job taking <span id="lastTakenMedName" class="underline decoration-tealbrand-300">your medicine</span>!</span>
+          </p>
+          <p class="text-xs text-tealbrand-100 mt-0.5">How are you feeling right now? (Logs to History)</p>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-action="record-mood" data-mood="😊 Good" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition active:scale-95 cursor-pointer">😊 Good</button>
+          <button type="button" data-action="record-mood" data-mood="😐 Okay" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition active:scale-95 cursor-pointer">😐 Okay</button>
+          <button type="button" data-action="record-mood" data-mood="😴 Tired" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition active:scale-95 cursor-pointer">😴 Tired</button>
+          <button type="button" data-action="record-mood" data-mood="🤢 Uneasy" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition active:scale-95 cursor-pointer">🤢 Uneasy</button>
+          <button type="button" data-action="hide-mood" class="px-2 py-1.5 text-xs text-tealbrand-200 hover:text-white cursor-pointer" aria-label="Close">✕</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reminder: Medicine Due Banner -->
+    <section id="dueBanner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⏰</span>
+          <div>
+            <h2 class="text-sm font-extrabold text-amber-950">Reminder: Medicine Due</h2>
+            <p class="text-xs text-amber-800">Tap Mark Taken once you take your dose</p>
+          </div>
+        </div>
+        <span id="dueBadgeCount" class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-950 text-xs font-bold">0 Due</span>
+      </div>
+      <div id="dueListContainer" class="space-y-2"></div>
+    </section>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="bg-white p-1.5 rounded-2xl border border-stone-200 shadow-sm grid grid-cols-3 gap-1">
+      <button type="button" data-action="switch-tab" data-tab="today" id="tabBtn-today" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-tealbrand-700 text-white shadow-sm cursor-pointer">
+        Today
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="history" id="tabBtn-history" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-stone-100 cursor-pointer">
+        History (<span id="historyCountBadge">0</span>)
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="careteam" id="tabBtn-careteam" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-stone-100 cursor-pointer">
+        Care Team (<span id="careTeamCountBadge">0</span>)
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: TODAY ==================== -->
+    <section id="tab-today" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Today's Schedule</h2>
+          <p class="text-xs text-slate-500" id="todayDateLabel"></p>
+        </div>
+        <button type="button" data-action="open-add-medicine" class="px-4 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+          <span class="text-lg leading-none">+</span>
+          <span>Add Medicine</span>
+        </button>
+      </div>
+
+      <!-- Routine Filter Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterChipsRow">
+        <button type="button" data-action="set-filter" data-filter="ALL" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-white cursor-pointer">All Doses</button>
+        <button type="button" data-action="set-filter" data-filter="After Leaving Bed" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 cursor-pointer">🌅 After Leaving Bed</button>
+        <button type="button" data-action="set-filter" data-filter="Before Breakfast" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 cursor-pointer">🥣 Before Breakfast</button>
+        <button type="button" data-action="set-filter" data-filter="After Breakfast" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 cursor-pointer">☕ After Breakfast</button>
+        <button type="button" data-action="set-filter" data-filter="After Lunch" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 cursor-pointer">☀️ After Lunch</button>
+        <button type="button" data-action="set-filter" data-filter="After Dinner" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 cursor-pointer">🌙 After Dinner</button>
+        <button type="button" data-action="set-filter" data-filter="Before Bed" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 cursor-pointer">🛏️ Before Bed</button>
+      </div>
+
+      <!-- Medicine Cards List -->
+      <div id="scheduleList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 2: HISTORY ==================== -->
+    <section id="tab-history" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Dose & Mood History</h2>
+          <p class="text-xs text-slate-500">Logged doses, timestamps, and how you felt afterward</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" data-action="export-backup" class="px-3 py-2 rounded-xl bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 text-xs font-bold transition cursor-pointer">
+            ⬇ Export Backup
+          </button>
+          <button type="button" data-action="trigger-import" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 border border-stone-200 text-xs font-bold transition cursor-pointer">
+            ⬆ Import Backup
+          </button>
+          <button type="button" id="clearHistoryBtn" data-action="clear-history" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition cursor-pointer">
+            Clear History
+          </button>
+        </div>
+      </div>
+
+      <div id="historyList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CARE TEAM ==================== -->
+    <section id="tab-careteam" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Care Team</h2>
+          <p class="text-xs text-slate-500">Your Doctors, Medical Stores & Family Caregivers</p>
+        </div>
+        <button type="button" data-action="open-add-care-member" class="px-4 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+          <span>+ Add Member</span>
+        </button>
+      </div>
+
+      <div id="careTeamList" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-stone-200 py-5 px-4 mt-auto">
+    <div class="max-w-3xl mx-auto text-center space-y-2">
+      <p class="text-xs text-slate-500 leading-relaxed">
+        For personal tracking only—not a substitute for professional medical advice.
+      </p>
+      <div class="flex items-center justify-center gap-4 text-xs font-semibold text-tealbrand-700">
+        <button type="button" data-action="open-modal" data-target="privacyModal" class="hover:underline cursor-pointer">Privacy Policy</button>
+        <span class="text-stone-300">•</span>
+        <button type="button" data-action="open-sos" class="text-red-600 hover:underline cursor-pointer">Emergency SOS</button>
+        <span class="text-stone-300">•</span>
+        <span class="text-slate-400 font-normal">Offline-Ready Local Storage</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. ADD / EDIT MEDICINE MODAL -->
+  <div id="medicineModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 id="medModalTitle" class="text-lg font-extrabold text-slate-900">Add Medicine</h3>
+        <button type="button" data-action="close-modal" data-target="medicineModal" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="medicineForm" class="space-y-4">
+        <input type="hidden" id="editMedId" value="" />
+
+        <!-- Medicine Name & Dosage -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="medName" class="block text-xs font-bold text-slate-700 mb-1">Medicine Name *</label>
+            <input type="text" id="medName" required placeholder="Enter Medicine Name" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-tealbrand-700" />
+          </div>
+          <div>
+            <label for="medDosage" class="block text-xs font-bold text-slate-700 mb-1">Dosage *</label>
+            <input type="text" id="medDosage" required placeholder="e.g., 1 tablet / 500mg" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-tealbrand-700" />
+          </div>
+        </div>
+
+        <!-- Routine / Meal Timing Chips -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Routine / Meal Timing *</label>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="routineSelectorGrid">
+            <button type="button" data-action="select-routine" data-routine="After Leaving Bed" class="routine-opt-btn shrink-0 px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold hover:border-tealbrand-600 transition cursor-pointer">
+              🌅 After Leaving Bed
+            </button>
+            <button type="button" data-action="select-routine" data-routine="Before Breakfast" class="routine-opt-btn shrink-0 px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold hover:border-tealbrand-600 transition cursor-pointer">
+              🥣 Before Breakfast
+            </button>
+            <button type="button" data-action="select-routine" data-routine="After Breakfast" class="routine-opt-btn shrink-0 px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold hover:border-tealbrand-600 transition cursor-pointer">
+              ☕ After Breakfast
+            </button>
+            <button type="button" data-action="select-routine" data-routine="After Lunch" class="routine-opt-btn shrink-0 px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold hover:border-tealbrand-600 transition cursor-pointer">
+              ☀️ After Lunch
+            </button>
+            <button type="button" data-action="select-routine" data-routine="After Dinner" class="routine-opt-btn shrink-0 px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold hover:border-tealbrand-600 transition cursor-pointer">
+              🌙 After Dinner
+            </button>
+            <button type="button" data-action="select-routine" data-routine="Before Bed" class="routine-opt-btn shrink-0 px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold hover:border-tealbrand-600 transition cursor-pointer">
+              🛏️ Before Bed
+            </button>
+          </div>
+          <input type="hidden" id="medRoutine" value="After Breakfast" />
+
+          <!-- Helpful Hint Box -->
+          <div class="mt-2 p-2.5 rounded-xl bg-tealbrand-50 border border-tealbrand-200 text-xs text-tealbrand-900 flex items-start gap-2">
+            <span>💡</span>
+            <span id="routineHintText">Take 15–20 minutes after finishing breakfast.</span>
+          </div>
+        </div>
+
+        <!-- Reminder Time & Tablets Remaining -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="medTime" class="block text-xs font-bold text-slate-700 mb-1">Reminder Time *</label>
+            <input type="time" id="medTime" required value="08:30" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-tealbrand-700" />
+          </div>
+          <div>
+            <label for="medStock" class="block text-xs font-bold text-slate-700 mb-1">Tablets Remaining (Optional)</label>
+            <input type="number" id="medStock" min="0" placeholder="e.g., 30" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-tealbrand-700" />
+          </div>
+        </div>
+
+        <!-- Notes / Special Instructions -->
+        <div>
+          <label for="medNotes" class="block text-xs font-bold text-slate-700 mb-1">📝 Notes / Special Instructions</label>
+          <textarea id="medNotes" rows="2" placeholder="e.g., Dissolve in warm water, avoid dairy for 1 hour" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-tealbrand-700"></textarea>
+        </div>
+
+        <!-- Medicine Strip Photo -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">📷 Medicine Strip Photo (Optional)</label>
+          <input type="file" id="medPhotoInput" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-tealbrand-50 file:text-tealbrand-800 hover:file:bg-tealbrand-100 cursor-pointer" />
+          <input type="hidden" id="medPhotoData" value="" />
+          <div id="medPhotoPreviewWrap" class="hidden mt-2 flex items-center gap-3">
+            <img id="medPhotoPreviewImg" src="" alt="Medicine Strip" class="w-14 h-14 rounded-xl object-cover border border-stone-200" />
+            <button type="button" data-action="clear-photo" data-prefix="med" class="text-xs text-red-600 font-semibold hover:underline cursor-pointer">Remove Photo</button>
+          </div>
+        </div>
+
+        <!-- Doctor Details (Completely blank for user entry) -->
+        <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-slate-800">🩺 Doctor Details (Optional)</span>
+            <select id="savedDoctorSelect" class="hidden text-xs px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-slate-700 font-semibold">
+              <option value="">Pick from saved Doctors...</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="medDoctorName" class="block text-[11px] font-bold text-slate-600 mb-1">Doctor's Name</label>
+              <input type="text" id="medDoctorName" value="" placeholder="Enter Doctor's Name" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-tealbrand-700" />
+            </div>
+            <div>
+              <label for="medDoctorPhone" class="block text-[11px] font-bold text-slate-600 mb-1">Contact Number</label>
+              <input type="tel" id="medDoctorPhone" value="" placeholder="Enter Contact Number" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-tealbrand-700" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <label class="text-xs font-semibold text-tealbrand-800 cursor-pointer flex items-center gap-1.5 bg-tealbrand-50 hover:bg-tealbrand-100 px-3 py-1.5 rounded-xl border border-tealbrand-200">
+              <span>📷 Upload Doctor / Visiting Card Photo</span>
+              <input type="file" id="docPhotoInput" accept="image/*" class="hidden" />
+            </label>
+            <input type="hidden" id="docPhotoData" value="" />
+            <div id="docPhotoPreviewWrap" class="hidden flex items-center gap-2">
+              <img id="docPhotoPreviewImg" src="" alt="Doctor" class="w-10 h-10 rounded-full object-cover border border-stone-300" />
+              <button type="button" data-action="clear-photo" data-prefix="doc" class="text-xs text-red-600 font-bold hover:underline cursor-pointer">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medical Store Details (Completely blank for user entry) -->
+        <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-slate-800">🏥 Medical Store Details (Optional)</span>
+            <select id="savedStoreSelect" class="hidden text-xs px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-slate-700 font-semibold">
+              <option value="">Pick from saved Stores...</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="medStoreName" class="block text-[11px] font-bold text-slate-600 mb-1">Medical Store Name</label>
+              <input type="text" id="medStoreName" value="" placeholder="Enter Medical Store Name" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-tealbrand-700" />
+            </div>
+            <div>
+              <label for="medStorePhone" class="block text-[11px] font-bold text-slate-600 mb-1">Contact Number</label>
+              <input type="tel" id="medStorePhone" value="" placeholder="Enter Contact Number" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-tealbrand-700" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <label class="text-xs font-semibold text-tealbrand-800 cursor-pointer flex items-center gap-1.5 bg-tealbrand-50 hover:bg-tealbrand-100 px-3 py-1.5 rounded-xl border border-tealbrand-200">
+              <span>📷 Upload Store / Bill Photo</span>
+              <input type="file" id="storePhotoInput" accept="image/*" class="hidden" />
+            </label>
+            <input type="hidden" id="storePhotoData" value="" />
+            <div id="storePhotoPreviewWrap" class="hidden flex items-center gap-2">
+              <img id="storePhotoPreviewImg" src="" alt="Medical Store" class="w-10 h-10 rounded-xl object-cover border border-stone-300" />
+              <button type="button" data-action="clear-photo" data-prefix="store" class="text-xs text-red-600 font-bold hover:underline cursor-pointer">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit / Cancel -->
+        <div class="pt-2 flex gap-2">
+          <button type="button" data-action="close-modal" data-target="medicineModal" class="flex-1 py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-bold cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-bold shadow-sm cursor-pointer">Save Medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. CARE TEAM MEMBER MODAL -->
+  <div id="careMemberModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 id="careModalTitle" class="text-lg font-extrabold text-slate-900">Add Care Team Member</h3>
+        <button type="button" data-action="close-modal" data-target="careMemberModal" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="careMemberForm" class="space-y-3">
+        <input type="hidden" id="editCareId" value="" />
+        <div>
+          <label for="careRole" class="block text-xs font-bold text-slate-700 mb-1">Role *</label>
+          <select id="careRole" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:border-tealbrand-700">
+            <option value="Doctor">🩺 Doctor</option>
+            <option value="Medical Store">🏥 Medical Store</option>
+            <option value="Family Caregiver">❤️ Family Caregiver (SOS)</option>
+          </select>
+        </div>
+        <div>
+          <label for="careName" class="block text-xs font-bold text-slate-700 mb-1">Name *</label>
+          <input type="text" id="careName" required value="" placeholder="Enter Name" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-tealbrand-700" />
+        </div>
+        <div>
+          <label for="carePhone" class="block text-xs font-bold text-slate-700 mb-1">Contact Number *</label>
+          <input type="tel" id="carePhone" required value="" placeholder="Enter Contact Number" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-tealbrand-700" />
+        </div>
+        <div>
+          <label for="careNote" class="block text-xs font-bold text-slate-700 mb-1">Address / Specialization / Relationship (Optional)</label>
+          <input type="text" id="careNote" value="" placeholder="Enter clinic address, store note, or relation" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-tealbrand-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">📷 Photo (Optional)</label>
+          <input type="file" id="carePhotoInput" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-tealbrand-50 file:text-tealbrand-800 hover:file:bg-tealbrand-100 cursor-pointer" />
+          <input type="hidden" id="carePhotoData" value="" />
+          <div id="carePhotoPreviewWrap" class="hidden mt-2 flex items-center gap-3">
+            <img id="carePhotoPreviewImg" src="" alt="Member" class="w-12 h-12 rounded-xl object-cover border border-stone-200" />
+            <button type="button" data-action="clear-photo" data-prefix="care" class="text-xs text-red-600 font-semibold hover:underline cursor-pointer">Remove Photo</button>
+          </div>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" data-action="close-modal" data-target="careMemberModal" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-bold cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-bold cursor-pointer">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. EMERGENCY SOS MODAL -->
+  <div id="sosModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-2 border-red-500">
+      <div class="bg-red-600 text-white p-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🆘</span>
+          <div>
+            <h3 class="text-lg font-extrabold">Emergency Medical SOS</h3>
+            <p class="text-xs text-red-100">1-tap emergency calls, WhatsApp alert & active meds</p>
+          </div>
+        </div>
+        <button type="button" data-action="close-modal" data-target="sosModal" class="w-8 h-8 rounded-full bg-red-700 hover:bg-red-800 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <!-- Quick Dial 112 & 108 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <a href="tel:112" class="p-3 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 text-center transition">
+            <p class="text-xs font-bold text-red-700">National Emergency</p>
+            <p class="text-xl font-extrabold text-red-600 mt-0.5">📞 112</p>
+          </a>
+          <a href="tel:108" class="p-3 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 text-center transition">
+            <p class="text-xs font-bold text-red-700">Ambulance Helpline</p>
+            <p class="text-xl font-extrabold text-red-600 mt-0.5">🚑 108</p>
+          </a>
+        </div>
+
+        <!-- One-Tap WhatsApp SOS Broadcast -->
+        <button type="button" data-action="send-sos-whatsapp" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition active:scale-95 cursor-pointer">
+          <span>💬 Send WhatsApp Emergency Alert + Med List</span>
+        </button>
+
+        <!-- Care Team Contacts -->
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Caregivers & Doctors</h4>
+          <div id="sosContactsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Active Medications Summary -->
+        <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200">
+          <h4 class="text-xs font-extrabold text-slate-700 mb-1.5">📋 Active Medications Summary (For Responders)</h4>
+          <ul id="sosMedSummaryList" class="text-xs text-slate-600 space-y-1 list-disc pl-4"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MUSIC & CALMING AUDIO MODAL -->
+  <div id="musicModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🎵</span>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Music & Calming Audio</h3>
+            <p class="text-xs text-slate-500">Preview reminder chimes or launch your playlist</p>
+          </div>
+        </div>
+        <button type="button" data-action="close-modal" data-target="musicModal" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- Built-In Chimes -->
+      <div class="space-y-2">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Built-In Calming Chimes (Tap to Preview & Select)</p>
+        <div class="space-y-2" id="chimeOptionsList">
+          <div class="p-3 rounded-2xl bg-tealbrand-50/70 border border-tealbrand-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-tealbrand-950">🌅 Morning Flute Chime</p>
+              <p class="text-xs text-tealbrand-700">Gentle uplifting melody</p>
+            </div>
+            <button type="button" data-action="play-chime" data-tone="flute" class="px-3.5 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-bold cursor-pointer">▶ Play</button>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-amber-950">🔔 Soft Temple Bell</p>
+              <p class="text-xs text-amber-800">Warm resonant chime</p>
+            </div>
+            <button type="button" data-action="play-chime" data-tone="bell" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">▶ Play</button>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-slate-900">🎶 Gentle Harp</p>
+              <p class="text-xs text-slate-600">Calm cascading notes</p>
+            </div>
+            <button type="button" data-action="play-chime" data-tone="harp" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">▶ Play</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Morning Playlist Launcher -->
+      <div class="space-y-2.5 pt-3 border-t border-stone-100">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Morning Playlist Launcher</p>
+        <p class="text-xs text-slate-500">Paste any YouTube Music, YouTube, Spotify, or JioSaavn playlist link:</p>
+        <div class="flex gap-2">
+          <input type="url" id="musicPlaylistUrl" placeholder="https://music.youtube.com/..." class="flex-1 px-3 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:border-tealbrand-700" />
+          <button type="button" data-action="save-music-url" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">Save</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" data-action="open-saved-playlist" class="col-span-2 py-2.5 px-4 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+            <span>▶ Open Saved Playlist</span>
+          </button>
+          <a href="https://music.youtube.com" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold text-center">
+            YouTube Music ↗
+          </a>
+          <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold text-center">
+            YouTube ↗
+          </a>
+          <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold text-center">
+            Spotify ↗
+          </a>
+          <a href="https://www.jiosaavn.com" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold text-center">
+            JioSaavn ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. PRIVACY POLICY MODAL -->
+  <div id="privacyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Privacy Policy — MedTrack</h3>
+        <button type="button" data-action="close-modal" data-target="privacyModal" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
+        <p><strong>Effective Date:</strong> December 2026</p>
+        <p><strong>1. Local-First Privacy:</strong> MedTrack stores all your medication schedules, notes, strip/doctor/store photos, mood check-ins, and Care Team phone numbers locally on your own device. We do not collect, transmit, or sell your personal health data to external servers.</p>
+        <p><strong>2. Emergency SOS & Music Links:</strong> Tapping SOS contacts or external playlist links opens your device's native phone dialer, WhatsApp, or selected music app directly.</p>
+        <p><strong>3. User Control:</strong> You can export a personal JSON backup, restore from a backup, or clear your stored history at any time from the History tab.</p>
+        <p><strong>4. Medical Disclaimer:</strong> MedTrack is a personal tracking tool and is not a substitute for professional medical advice, diagnosis, or treatment.</p>
+      </div>
+      <button type="button" data-action="close-modal" data-target="privacyModal" class="w-full py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-bold mt-2 cursor-pointer">Close</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg pointer-events-none">
+    Ready
+  </div>
+
+  <!-- Hidden Quick Camera Input for direct Medicine Card strip photo capture -->
+  <input type="file" id="quickCardCamInput" accept="image/*" capture="environment" class="hidden" />
+
+  <!-- Hidden JSON Backup Import Input -->
+  <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+
+  <!-- ==================== JAVASCRIPT (100% EVENT DELEGATION & SAFE STORAGE) ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'medtrack_companion_v2';
+      const SAFETY_SNAPSHOT_KEY = 'medtrack_companion_v2_safety_snapshot';
+
+      const ROUTINE_DEFAULTS = {
+        'After Leaving Bed': { time: '06:45', hint: 'Take on an empty stomach shortly after waking up with a full glass of water.' },
+        'Before Breakfast': { time: '07:45', hint: 'Take 20–30 minutes before eating breakfast.' },
+        'After Breakfast': { time: '08:30', hint: 'Take 15–20 minutes after finishing breakfast.' },
+        'After Lunch': { time: '13:30', hint: 'Take right after your afternoon meal with water.' },
+        'After Dinner': { time: '20:30', hint: 'Take 15–20 minutes after dinner.' },
+        'Before Bed': { time: '22:00', hint: 'Take just before going to sleep.' }
+      };
+
+      const ROUTINE_ICONS = {
+        'After Leaving Bed': '🌅',
+        'Before Breakfast': '🥣',
+        'After Breakfast': '☕',
+        'After Lunch': '☀️',
+        'After Dinner': '🌙',
+        'Before Bed': '🛏️'
+      };
+
+      // Safe storage wrapper with automatic in-memory fallback for sandboxed previews
+      let memoryFallback = null;
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.voiceEnabled === 'undefined') {
+              parsed.voiceEnabled = true;
+            }
+            return parsed;
+          }
+        } catch (e) {
+          if (memoryFallback) return memoryFallback;
+        }
+        return createInitialState();
+      }
+
+      function createSafetySnapshot() {
+        try {
+          if (appState) {
+            window.localStorage.setItem(SAFETY_SNAPSHOT_KEY, JSON.stringify({
+              savedAt: new Date().toISOString(),
+              data: appState
+            }));
+          }
+        } catch (e) {
+          // Ignore storage quota errors for optional snapshot
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          memoryFallback = JSON.parse(JSON.stringify(appState));
+        }
+      }
+
+      function createInitialState() {
+        return {
+          soundEnabled: true,
+          voiceEnabled: true,
+          selectedTone: 'flute',
+          musicUrl: '',
+          streak: 0,
+          lastStreakDate: '',
+          medicines: [],
+          history: [],
+          careTeam: []
+        };
+      }
+
+      let appState = loadState();
+      let activeTab = 'today';
+      let activeFilter = 'ALL';
+      let lastLoggedHistoryId = null;
+      let pendingDeleteMedId = null;
+      let pendingDeleteCareId = null;
+      let pendingClearHistory = false;
+      let quickCamTargetMedId = null;
+      let simulatedDueIds = new Set();
+
+      function getTodayDateStr() {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatTime12h(time24) {
+        if (!time24) return '';
+        const parts = time24.split(':');
+        let h = parseInt(parts[0], 10);
+        const m = parts[1] || '00';
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${m} ${ampm}`;
+      }
+
+      function isMedicineDueNow(med) {
+        const today = getTodayDateStr();
+        if (med.takenDate === today) return false;
+        if (simulatedDueIds.has(med.id)) return true;
+        if (!med.time) return false;
+        const now = new Date();
+        const [hh, mm] = med.time.split(':').map(Number);
+        const dueDate = new Date();
+        dueDate.setHours(hh, mm, 0, 0);
+        return now >= dueDate;
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.add('hidden');
+        }, 2600);
+      }
+
+      // Floating celebration emojis
+      function launchCelebrationEmojis() {
+        const emojis = ['🎉', '💪', '✨', '🌟', '💚'];
+        for (let i = 0; i < 6; i++) {
+          const span = document.createElement('span');
+          span.className = 'emoji-burst';
+          span.textContent = emojis[i % emojis.length];
+          span.style.left = (20 + Math.random() * 60) + 'vw';
+          span.style.top = (45 + Math.random() * 20) + 'vh';
+          span.style.animationDelay = (i * 0.08) + 's';
+          document.body.appendChild(span);
+          setTimeout(() => span.remove(), 1450);
+        }
+      }
+
+      // Web Audio API soothing chimes
+      function playChimeSound(toneType) {
+        if (!appState.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+
+          const sequences = {
+            flute: [523.25, 659.25, 783.99, 1046.5],
+            bell: [440, 554.37, 659.25],
+            harp: [392.0, 493.88, 587.33, 783.99, 987.77]
+          };
+          const notes = sequences[toneType || appState.selectedTone] || sequences.flute;
+
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = toneType === 'bell' ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.16 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.55);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 0.6);
+          });
+        } catch (e) {
+          // Audio blocked by browser policy until interaction
+        }
+      }
+
+      // Warm Voice Companion (Web Speech API)
+      function getTimeOfDayGreeting() {
+        const hour = new Date().getHours();
+        if (hour >= 5 && hour < 12) {
+          return {
+            emoji: '🌅',
+            text: 'Good morning! Have a nice day, God bless you.',
+            shortSalutation: 'Have a nice day.'
+          };
+        } else if (hour >= 12 && hour < 17) {
+          return {
+            emoji: '☀️',
+            text: 'Good afternoon! Good going, God bless you.',
+            shortSalutation: 'Good going.'
+          };
+        } else if (hour >= 17 && hour < 21) {
+          return {
+            emoji: '🌆',
+            text: 'Good evening! Take care and God bless you.',
+            shortSalutation: 'Good evening.'
+          };
+        } else {
+          return {
+            emoji: '🌙',
+            text: 'Good night! Rest well and God bless you.',
+            shortSalutation: 'Good night.'
+          };
+        }
+      }
+
+      function speakGreeting(text, forceSpeak) {
+        if (!forceSpeak && (!appState.soundEnabled || appState.voiceEnabled === false)) return;
+        try {
+          if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.rate = 0.94;
+          utterance.pitch = 1.02;
+          utterance.volume = 1.0;
+
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const preferredVoice =
+            voices.find(v => /en-(IN|GB|US)/i.test(v.lang) && /female|google|natural|samantha|heera|veena/i.test(v.name)) ||
+            voices.find(v => /en/i.test(v.lang));
+          if (preferredVoice) {
+            utterance.voice = preferredVoice;
+          }
+
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          // Graceful fallback if speech synthesis is unavailable
+        }
+      }
+
+      // Client-side Canvas Image Compression (max 320px JPEG)
+      function compressImageFile(file, callback) {
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 320;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            callback(dataUrl);
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function setPhotoPreview(prefix, dataUrl) {
+        const dataInput = document.getElementById(prefix + 'PhotoData');
+        const wrap = document.getElementById(prefix + 'PhotoPreviewWrap');
+        const img = document.getElementById(prefix + 'PhotoPreviewImg');
+        if (!dataInput || !wrap || !img) return;
+
+        dataInput.value = dataUrl || '';
+        if (dataUrl) {
+          img.src = dataUrl;
+          wrap.classList.remove('hidden');
+        } else {
+          img.src = '';
+          wrap.classList.add('hidden');
+        }
+      }
+
+      // Sync Doctor / Medical Store into Care Team automatically when saved on a medicine
+      function syncCareMemberFromMedicine(role, name, phone, photo) {
+        const cleanName = (name || '').trim();
+        if (!cleanName) return;
+
+        const existing = appState.careTeam.find(
+          m => m.role === role && m.name.toLowerCase() === cleanName.toLowerCase()
+        );
+        if (existing) {
+          if (phone && phone.trim()) existing.phone = phone.trim();
+          if (photo) existing.photo = photo;
+        } else {
+          appState.careTeam.push({
+            id: 'care-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            role: role,
+            name: cleanName,
+            phone: (phone || '').trim(),
+            note: '',
+            photo: photo || ''
+          });
+        }
+      }
+
+      // Populate saved Doctor & Store dropdowns in Add/Edit Medicine modal
+      function populateSavedCareDropdowns() {
+        const docSelect = document.getElementById('savedDoctorSelect');
+        const storeSelect = document.getElementById('savedStoreSelect');
+        if (!docSelect || !storeSelect) return;
+
+        const doctors = appState.careTeam.filter(m => m.role === 'Doctor');
+        const stores = appState.careTeam.filter(m => m.role === 'Medical Store');
+
+        docSelect.innerHTML = '<option value="">Pick from saved Doctors...</option>';
+        if (doctors.length > 0) {
+          docSelect.classList.remove('hidden');
+          doctors.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = d.name + (d.phone ? ` (${d.phone})` : '');
+            docSelect.appendChild(opt);
+          });
+        } else {
+          docSelect.classList.add('hidden');
+        }
+
+        storeSelect.innerHTML = '<option value="">Pick from saved Stores...</option>';
+        if (stores.length > 0) {
+          storeSelect.classList.remove('hidden');
+          stores.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = s.name + (s.phone ? ` (${s.phone})` : '');
+            storeSelect.appendChild(opt);
+          });
+        } else {
+          storeSelect.classList.add('hidden');
+        }
+      }
+
+      function selectRoutineChip(routineName, updateTime) {
+        document.getElementById('medRoutine').value = routineName;
+        const info = ROUTINE_DEFAULTS[routineName] || ROUTINE_DEFAULTS['After Breakfast'];
+        document.getElementById('routineHintText').textContent = info.hint;
+        if (updateTime) {
+          document.getElementById('medTime').value = info.time;
+        }
+
+        document.querySelectorAll('.routine-opt-btn').forEach(btn => {
+          if (btn.getAttribute('data-routine') === routineName) {
+            btn.classList.remove('border-stone-200', 'text-slate-700');
+            btn.classList.add('bg-tealbrand-50', 'border-tealbrand-700', 'text-tealbrand-900', 'font-bold');
+          } else {
+            btn.classList.remove('bg-tealbrand-50', 'border-tealbrand-700', 'text-tealbrand-900', 'font-bold');
+            btn.classList.add('border-stone-200', 'text-slate-700');
+          }
+        });
+      }
+
+      function openAddMedicineModal() {
+        document.getElementById('medModalTitle').textContent = 'Add Medicine';
+        document.getElementById('editMedId').value = '';
+        document.getElementById('medicineForm').reset();
+        document.getElementById('medDoctorName').value = '';
+        document.getElementById('medDoctorPhone').value = '';
+        document.getElementById('medStoreName').value = '';
+        document.getElementById('medStorePhone').value = '';
+        setPhotoPreview('med', '');
+        setPhotoPreview('doc', '');
+        setPhotoPreview('store', '');
+        selectRoutineChip('After Breakfast', true);
+        populateSavedCareDropdowns();
+        openModal('medicineModal');
+      }
+
+      function openEditMedicineModal(medId) {
+        const med = appState.medicines.find(m => m.id === medId);
+        if (!med) return;
+
+        document.getElementById('medModalTitle').textContent = 'Edit Medicine';
+        document.getElementById('editMedId').value = med.id;
+        document.getElementById('medName').value = med.name || '';
+        document.getElementById('medDosage').value = med.dosage || '';
+        document.getElementById('medTime').value = med.time || '08:30';
+        document.getElementById('medStock').value = med.stock || '';
+        document.getElementById('medNotes').value = med.notes || '';
+        document.getElementById('medDoctorName').value = med.doctorName || '';
+        document.getElementById('medDoctorPhone').value = med.doctorPhone || '';
+        document.getElementById('medStoreName').value = med.storeName || '';
+        document.getElementById('medStorePhone').value = med.storePhone || '';
+
+        setPhotoPreview('med', med.photo || '');
+        setPhotoPreview('doc', med.doctorPhoto || '');
+        setPhotoPreview('store', med.storePhoto || '');
+        selectRoutineChip(med.routine || 'After Breakfast', false);
+        populateSavedCareDropdowns();
+        openModal('medicineModal');
+      }
+
+      function openAddCareMemberModal() {
+        document.getElementById('careModalTitle').textContent = 'Add Care Team Member';
+        document.getElementById('editCareId').value = '';
+        document.getElementById('careMemberForm').reset();
+        document.getElementById('careName').value = '';
+        document.getElementById('carePhone').value = '';
+        document.getElementById('careNote').value = '';
+        setPhotoPreview('care', '');
+        openModal('careMemberModal');
+      }
+
+      function openEditCareMemberModal(careId) {
+        const member = appState.careTeam.find(c => c.id === careId);
+        if (!member) return;
+
+        document.getElementById('careModalTitle').textContent = 'Edit Care Team Member';
+        document.getElementById('editCareId').value = member.id;
+        document.getElementById('careRole').value = member.role || 'Doctor';
+        document.getElementById('careName').value = member.name || '';
+        document.getElementById('carePhone').value = member.phone || '';
+        document.getElementById('careNote').value = member.note || '';
+        setPhotoPreview('care', member.photo || '');
+        openModal('careMemberModal');
+      }
+
+      function openModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) el.classList.add('hidden');
+      }
+
+      function markMedicineTaken(medId) {
+        const med = appState.medicines.find(m => m.id === medId);
+        if (!med) return;
+
+        const today = getTodayDateStr();
+        if (med.takenDate === today) {
+          showToast('Already marked taken today!');
+          return;
+        }
+
+        med.takenDate = today;
+        simulatedDueIds.delete(med.id);
+
+        if (med.stock && !isNaN(parseInt(med.stock, 10))) {
+          const remaining = Math.max(0, parseInt(med.stock, 10) - 1);
+          med.stock = String(remaining);
+        }
+
+        // Log entry to History
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const dateStr = now.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+        const histEntry = {
+          id: 'hist-' + Date.now(),
+          medName: med.name,
+          dosage: med.dosage,
+          routine: med.routine,
+          takenAt: `${dateStr} at ${timeStr}`,
+          mood: ''
+        };
+        appState.history.unshift(histEntry);
+        lastLoggedHistoryId = histEntry.id;
+
+        // Update streak when first dose of the day is completed
+        if (appState.lastStreakDate !== today) {
+          appState.streak = (appState.streak || 0) + 1;
+          appState.lastStreakDate = today;
+        }
+
+        saveState();
+        playChimeSound();
+        launchCelebrationEmojis();
+
+        // Contextual Voice Encouragement
+        const remainingCount = appState.medicines.filter(m => m.takenDate !== today).length;
+        if (med.routine === 'Before Bed') {
+          speakGreeting('Good going! Good night, rest well and God bless you.');
+        } else if (remainingCount === 0 && appState.medicines.length > 0) {
+          speakGreeting('All medicines taken today! Good going. Have a nice day, God bless you.');
+        } else {
+          const tod = getTimeOfDayGreeting();
+          speakGreeting(`Good going! Well done, God bless you. ${tod.shortSalutation}`);
+        }
+
+        // Show Post-Dose Feeling Check-in Bar
+        document.getElementById('lastTakenMedName').textContent = med.name;
+        document.getElementById('moodCheckinBanner').classList.remove('hidden');
+
+        renderAll();
+      }
+
+      function renderHeaderAndStats() {
+        const today = getTodayDateStr();
+        const total = appState.medicines.length;
+        const taken = appState.medicines.filter(m => m.takenDate === today).length;
+
+        const tod = getTimeOfDayGreeting();
+        const greetEmojiEl = document.getElementById('greetingEmoji');
+        const greetTextEl = document.getElementById('greetingBannerText');
+        if (greetEmojiEl) greetEmojiEl.textContent = tod.emoji;
+        if (greetTextEl) greetTextEl.textContent = tod.text;
+
+        document.getElementById('streakCount').textContent = appState.streak || 0;
+        document.getElementById('streakSubtext').textContent =
+          appState.streak > 0 ? 'Keep your healthy rhythm going!' : 'Ready for your first dose';
+
+        document.getElementById('takenTodayCount').textContent = taken;
+        document.getElementById('totalTodayCount').textContent = total;
+        const pct = total > 0 ? Math.round((taken / total) * 100) : 0;
+        document.getElementById('progressBarFill').style.width = pct + '%';
+
+        // Sound button UI
+        document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔔' : '🔕';
+        document.getElementById('soundLabel').textContent = appState.soundEnabled ? 'Sound On' : 'Sound Off';
+
+        // Voice button UI
+        const isVoiceActive = appState.soundEnabled && appState.voiceEnabled !== false;
+        const vIcon = document.getElementById('voiceIcon');
+        const vLabel = document.getElementById('voiceLabel');
+        const vBtn = document.getElementById('voiceToggleBtn');
+        if (vIcon) vIcon.textContent = isVoiceActive ? '🗣️' : '🤐';
+        if (vLabel) vLabel.textContent = isVoiceActive ? 'Voice On' : 'Voice Off';
+        if (vBtn) {
+          if (isVoiceActive) {
+            vBtn.classList.remove('bg-stone-100', 'text-slate-500', 'border-stone-200');
+            vBtn.classList.add('bg-tealbrand-50', 'text-tealbrand-800', 'border-tealbrand-200');
+          } else {
+            vBtn.classList.remove('bg-tealbrand-50', 'text-tealbrand-800', 'border-tealbrand-200');
+            vBtn.classList.add('bg-stone-100', 'text-slate-500', 'border-stone-200');
+          }
+        }
+
+        // Tab counts
+        document.getElementById('historyCountBadge').textContent = appState.history.length;
+        document.getElementById('careTeamCountBadge').textContent = appState.careTeam.length;
+
+        // Today's formatted date
+        const dLabel = document.getElementById('todayDateLabel');
+        if (dLabel) {
+          dLabel.textContent = new Date().toLocaleDateString([], {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+        }
+      }
+
+      function renderDueBanner() {
+        const dueMeds = appState.medicines.filter(m => isMedicineDueNow(m));
+        const banner = document.getElementById('dueBanner');
+        const list = document.getElementById('dueListContainer');
+        const badge = document.getElementById('dueBadgeCount');
+
+        if (dueMeds.length === 0) {
+          banner.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+
+        banner.classList.remove('hidden');
+        badge.textContent = `${dueMeds.length} Due`;
+        list.innerHTML = dueMeds
+          .map(
+            med => `
+            <div class="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-2 shadow-2xs">
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(med.name)} <span class="text-xs font-semibold text-slate-500">(${escapeHtml(med.dosage)})</span></p>
+                <p class="text-xs text-amber-800 font-medium">${ROUTINE_ICONS[med.routine] || '💊'} ${escapeHtml(med.routine)} • ${formatTime12h(med.time)}</p>
+              </div>
+              <button type="button" data-action="mark-taken" data-id="${med.id}" class="shrink-0 px-3.5 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-extrabold shadow-sm transition active:scale-95 cursor-pointer">
+                ✓ Mark Taken
+              </button>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function renderScheduleList() {
+        const container = document.getElementById('scheduleList');
+        const today = getTodayDateStr();
+
+        const filtered = appState.medicines
+          .filter(m => activeFilter === 'ALL' || m.routine === activeFilter)
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+        if (filtered.length === 0) {
+          const isBrandNewEmpty = appState.medicines.length === 0;
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl p-8 border border-dashed border-stone-300 text-center space-y-3">
+              <p class="text-3xl">💊</p>
+              <p class="text-base font-extrabold text-slate-800">${isBrandNewEmpty ? 'No medicines added yet' : 'No medicines in this meal filter'}</p>
+              <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
+                ${isBrandNewEmpty ? 'Start by adding your own prescription or daily supplement with meal timing, notes, and a strip photo.' : 'Switch to "All Doses" above or add a medicine for this routine timing.'}
+              </p>
+              <div class="pt-1">
+                <button type="button" data-action="open-add-medicine" class="px-5 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs sm:text-sm font-bold shadow-sm inline-flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+                  <span class="text-base leading-none">+</span>
+                  <span>${isBrandNewEmpty ? 'Add Your First Medicine' : 'Add Medicine'}</span>
+                </button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map(med => {
+            const isTaken = med.takenDate === today;
+            const isDue = !isTaken && isMedicineDueNow(med);
+            const isConfirmingDel = pendingDeleteMedId === med.id;
+            const routineIcon = ROUTINE_ICONS[med.routine] || '💊';
+
+            const cleanDocPhone = (med.doctorPhone || '').replace(/[^+\d]/g, '');
+            const cleanStorePhone = (med.storePhone || '').replace(/[^+\d]/g, '');
+
+            return `
+              <article class="bg-white rounded-2xl p-4 border ${isTaken ? 'border-tealbrand-200 bg-tealbrand-50/25' : 'border-stone-200'} shadow-sm transition">
+                <div class="flex items-start justify-between gap-3">
+                  <!-- Left Info + Optional Strip Photo -->
+                  <div class="flex items-start gap-3 min-w-0">
+                    ${
+                      med.photo
+                        ? `<img src="${med.photo}" alt="${escapeHtml(med.name)}" class="w-14 h-14 rounded-xl object-cover border border-stone-200 shrink-0" />`
+                        : `<div class="w-12 h-12 rounded-2xl ${isTaken ? 'bg-tealbrand-100 text-tealbrand-800' : 'bg-stone-100 text-slate-700'} flex items-center justify-center text-xl shrink-0">${routineIcon}</div>`
+                    }
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <h3 class="text-base font-extrabold text-slate-900 ${isTaken ? 'line-through text-slate-500' : ''}">${escapeHtml(med.name)}</h3>
+                        <span class="px-2 py-0.5 rounded-full bg-tealbrand-50 text-tealbrand-800 border border-tealbrand-200 text-[11px] font-bold">
+                          ${routineIcon} ${escapeHtml(med.routine)}
+                        </span>
+                      </div>
+                      <p class="text-xs font-semibold text-slate-600 mt-0.5">
+                        ${escapeHtml(med.dosage)} • <span class="text-slate-800 font-bold">${formatTime12h(med.time)}</span>
+                        ${med.stock !== '' && med.stock !== undefined ? ` • <span class="text-amber-700 font-bold">${escapeHtml(med.stock)} left</span>` : ''}
+                      </p>
+
+                      ${
+                        med.notes
+                          ? `<p class="mt-1.5 text-xs text-slate-700 bg-amber-50/80 border border-amber-200/70 rounded-lg px-2.5 py-1 inline-block">📝 ${escapeHtml(med.notes)}</p>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Neat Top-Right Action Row: Quick Camera, Edit, Two-Tap Delete -->
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-action="quick-cam-med" data-id="${med.id}" title="Snap or upload strip photo" aria-label="Quick Camera" class="w-8 h-8 rounded-xl text-sm flex items-center justify-center text-tealbrand-700 bg-tealbrand-50/80 hover:bg-tealbrand-100 border border-tealbrand-200/80 transition active:scale-95 cursor-pointer">
+                      📷
+                    </button>
+                    <button type="button" data-action="edit-medicine" data-id="${med.id}" title="Edit medicine name or details" aria-label="Edit Medicine" class="w-8 h-8 rounded-xl text-sm flex items-center justify-center text-slate-600 hover:text-tealbrand-800 hover:bg-stone-100 border border-stone-200/80 transition active:scale-95 cursor-pointer">
+                      ✏️
+                    </button>
+                    ${
+                      isConfirmingDel
+                        ? `<button type="button" data-action="confirm-delete-med" data-id="${med.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white cursor-pointer">Confirm?</button>`
+                        : `<button type="button" data-action="ask-delete-med" data-id="${med.id}" title="Delete medicine" aria-label="Delete Medicine" class="w-8 h-8 rounded-xl text-sm flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50 border border-stone-200/80 transition active:scale-95 cursor-pointer">🗑️</button>`
+                    }
+                  </div>
+                </div>
+
+                <!-- Linked Doctor & Medical Store Chips (Only shown if user filled them) -->
+                ${
+                  med.doctorName || med.storeName
+                    ? `<div class="mt-2.5 pt-2.5 border-t border-stone-100 flex flex-wrap gap-2">
+                        ${
+                          med.doctorName
+                            ? `<div class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs">
+                                ${med.doctorPhoto ? `<img src="${med.doctorPhoto}" alt="Doctor" class="w-6 h-6 rounded-full object-cover" />` : `<span>🩺</span>`}
+                                <span class="font-bold text-slate-800">${escapeHtml(med.doctorName)}</span>
+                                ${cleanDocPhone ? `<a href="tel:${cleanDocPhone}" class="px-2 py-0.5 rounded-lg bg-tealbrand-700 text-white font-bold">Call</a>` : ''}
+                              </div>`
+                            : ''
+                        }
+                        ${
+                          med.storeName
+                            ? `<div class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs">
+                                ${med.storePhoto ? `<img src="${med.storePhoto}" alt="Store" class="w-6 h-6 rounded-lg object-cover" />` : `<span>🏥</span>`}
+                                <span class="font-bold text-slate-800">${escapeHtml(med.storeName)}</span>
+                                ${cleanStorePhone ? `<a href="tel:${cleanStorePhone}" class="px-2 py-0.5 rounded-lg bg-tealbrand-700 text-white font-bold">Call</a>` : ''}
+                                ${cleanStorePhone ? `<a href="https://wa.me/${cleanStorePhone.replace(/\+/g, '')}?text=${encodeURIComponent('Hello, I need a refill for ' + med.name)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-bold">WhatsApp</a>` : ''}
+                              </div>`
+                            : ''
+                        }
+                      </div>`
+                    : ''
+                }
+
+                <!-- Card Bottom Action Bar (No duplicate Mark Taken if already in Due Banner) -->
+                <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold ${isTaken ? 'text-tealbrand-700' : isDue ? 'text-amber-700' : 'text-slate-400'}">
+                    ${isTaken ? '✅ Taken today' : isDue ? '⏰ Due in Reminder Banner above' : '⏳ Scheduled for ' + formatTime12h(med.time)}
+                  </span>
+
+                  ${
+                    isTaken
+                      ? `<button type="button" data-action="undo-taken" data-id="${med.id}" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-600 text-xs font-bold cursor-pointer">Undo</button>`
+                      : isDue
+                      ? `<span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">Tap Above ↑</span>`
+                      : `<button type="button" data-action="mark-taken" data-id="${med.id}" class="px-4 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-extrabold shadow-xs transition active:scale-95 cursor-pointer">✓ Mark Taken</button>`
+                  }
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      function renderHistoryList() {
+        const container = document.getElementById('historyList');
+        const clearBtn = document.getElementById('clearHistoryBtn');
+        if (clearBtn) {
+          clearBtn.textContent = pendingClearHistory ? 'Confirm Clear?' : 'Clear History';
+        }
+
+        if (appState.history.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl p-8 border border-dashed border-stone-300 text-center space-y-2">
+              <p class="text-3xl">📖</p>
+              <p class="text-sm font-bold text-slate-800">No history logged yet</p>
+              <p class="text-xs text-slate-500">When you mark a medicine taken and log how you feel, it appears here.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = appState.history
+          .map(
+            item => `
+            <div class="bg-white rounded-2xl p-3.5 border border-stone-200 shadow-2xs flex items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-extrabold text-slate-900">${escapeHtml(item.medName)} <span class="text-xs font-semibold text-slate-500">(${escapeHtml(item.dosage)})</span></p>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.routine)} • ${escapeHtml(item.takenAt)}</p>
+              </div>
+              <div class="shrink-0">
+                ${
+                  item.mood
+                    ? `<span class="px-3 py-1 rounded-full bg-tealbrand-50 border border-tealbrand-200 text-tealbrand-900 text-xs font-bold">${escapeHtml(item.mood)}</span>`
+                    : `<span class="px-2.5 py-1 rounded-full bg-stone-100 text-slate-500 text-xs font-semibold">✓ Logged</span>`
+                }
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function renderCareTeamList() {
+        const container = document.getElementById('careTeamList');
+        if (appState.careTeam.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl p-8 border border-dashed border-stone-300 text-center space-y-2">
+              <p class="text-3xl">🩺</p>
+              <p class="text-sm font-bold text-slate-800">Your Care Team is empty</p>
+              <p class="text-xs text-slate-500">Add your Doctor, Medical Store, or Family Caregiver with their photo and phone number.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const roleBadges = {
+          'Doctor': '🩺 Doctor',
+          'Medical Store': '🏥 Medical Store',
+          'Family Caregiver': '❤️ Family Caregiver'
+        };
+
+        container.innerHTML = appState.careTeam
+          .map(member => {
+            const cleanPhone = (member.phone || '').replace(/[^+\d]/g, '');
+            const isConfirmingDel = pendingDeleteCareId === member.id;
+            return `
+              <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                  ${
+                    member.photo
+                      ? `<img src="${member.photo}" alt="${escapeHtml(member.name)}" class="w-14 h-14 rounded-2xl object-cover border border-stone-200 shrink-0" />`
+                      : `<div class="w-12 h-12 rounded-2xl bg-tealbrand-50 text-tealbrand-800 flex items-center justify-center text-xl shrink-0">${member.role === 'Doctor' ? '🩺' : member.role === 'Medical Store' ? '🏥' : '❤️'}</div>`
+                  }
+                  <div class="min-w-0">
+                    <span class="px-2 py-0.5 rounded-full bg-stone-100 text-slate-700 text-[11px] font-bold">${roleBadges[member.role] || escapeHtml(member.role)}</span>
+                    <h3 class="text-base font-extrabold text-slate-900 mt-1">${escapeHtml(member.name)}</h3>
+                    ${member.phone ? `<p class="text-xs font-semibold text-slate-600 mt-0.5">📞 ${escapeHtml(member.phone)}</p>` : ''}
+                    ${member.note ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(member.note)}</p>` : ''}
+
+                    ${
+                      cleanPhone
+                        ? `<div class="flex items-center gap-2 mt-2.5">
+                            <a href="tel:${cleanPhone}" class="px-3 py-1.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-bold">📞 Call</a>
+                            <a href="https://wa.me/${cleanPhone.replace(/\+/g, '')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💬 WhatsApp</a>
+                          </div>`
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-action="edit-care-member" data-id="${member.id}" title="Edit member" class="w-8 h-8 rounded-xl text-sm flex items-center justify-center text-slate-600 hover:bg-stone-100 border border-stone-200 cursor-pointer">✏️</button>
+                  ${
+                    isConfirmingDel
+                      ? `<button type="button" data-action="confirm-delete-care" data-id="${member.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white cursor-pointer">Confirm?</button>`
+                      : `<button type="button" data-action="ask-delete-care" data-id="${member.id}" title="Delete member" class="w-8 h-8 rounded-xl text-sm flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50 border border-stone-200 cursor-pointer">🗑️</button>`
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderSosModal() {
+        const contactsContainer = document.getElementById('sosContactsList');
+        const medList = document.getElementById('sosMedSummaryList');
+
+        const contacts = appState.careTeam.filter(c => c.phone && c.phone.trim());
+        if (contacts.length === 0) {
+          contactsContainer.innerHTML = `<p class="text-xs text-slate-500 bg-stone-50 p-3 rounded-xl border border-stone-200">No saved phone numbers in Care Team yet. Add a Family Caregiver or Doctor in the Care Team tab for 1-tap calling.</p>`;
+        } else {
+          contactsContainer.innerHTML = contacts
+            .map(c => {
+              const cleanPhone = c.phone.replace(/[^+\d]/g, '');
+              return `
+                <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-bold text-slate-500">${escapeHtml(c.role)}</p>
+                    <p class="text-sm font-extrabold text-slate-900">${escapeHtml(c.name)}</p>
+                    <p class="text-xs text-slate-600">${escapeHtml(c.phone)}</p>
+                  </div>
+                  <a href="tel:${cleanPhone}" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold">📞 Call Now</a>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        if (appState.medicines.length === 0) {
+          medList.innerHTML = '<li>No active medications listed.</li>';
+        } else {
+          medList.innerHTML = appState.medicines
+            .map(m => `<li><strong>${escapeHtml(m.name)}</strong> (${escapeHtml(m.dosage)}) — ${escapeHtml(m.routine)}</li>`)
+            .join('');
+        }
+      }
+
+      function renderAll() {
+        renderHeaderAndStats();
+        renderDueBanner();
+        renderScheduleList();
+        renderHistoryList();
+        renderCareTeamList();
+      }
+
+      // Global Event Delegation for all buttons
+      function handleGlobalClick(e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+
+        const action = btn.getAttribute('data-action');
+
+        switch (action) {
+          case 'open-modal': {
+            const target = btn.getAttribute('data-target');
+            if (target === 'musicModal') {
+              document.getElementById('musicPlaylistUrl').value = appState.musicUrl || '';
+            }
+            openModal(target);
+            break;
+          }
+
+          case 'close-modal': {
+            closeModal(btn.getAttribute('data-target'));
+            break;
+          }
+
+          case 'open-sos': {
+            renderSosModal();
+            openModal('sosModal');
+            break;
+          }
+
+          case 'send-sos-whatsapp': {
+            const medsText =
+              appState.medicines.length > 0
+                ? appState.medicines.map(m => `- ${m.name} (${m.dosage}, ${m.routine})`).join('\n')
+                : 'None listed';
+            const msg = `🆘 URGENT: I need medical assistance.\n\nMy Active Medications:\n${medsText}`;
+            const caregiver = appState.careTeam.find(c => c.role === 'Family Caregiver' && c.phone) || appState.careTeam.find(c => c.phone);
+            const phoneDigits = caregiver ? caregiver.phone.replace(/\D/g, '') : '';
+            const waUrl = phoneDigits
+              ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(msg)}`
+              : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+            break;
+          }
+
+          case 'toggle-sound': {
+            appState.soundEnabled = !appState.soundEnabled;
+            saveState();
+            renderHeaderAndStats();
+            if (appState.soundEnabled) {
+              playChimeSound();
+              if (appState.voiceEnabled !== false) {
+                speakGreeting('Sound and voice greetings on. God bless you.');
+              }
+              showToast('Reminder sound turned ON');
+            } else {
+              try {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+              } catch (e) {}
+              showToast('Reminder sound muted');
+            }
+            break;
+          }
+
+          case 'toggle-voice': {
+            if (!appState.soundEnabled) {
+              appState.soundEnabled = true;
+              appState.voiceEnabled = true;
+            } else {
+              appState.voiceEnabled = !(appState.voiceEnabled !== false);
+            }
+            saveState();
+            renderHeaderAndStats();
+            if (appState.soundEnabled && appState.voiceEnabled) {
+              const tod = getTimeOfDayGreeting();
+              speakGreeting(`Voice companion on. ${tod.text}`);
+              showToast('Voice greetings turned ON');
+            } else {
+              try {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+              } catch (e) {}
+              showToast('Voice greetings turned OFF');
+            }
+            break;
+          }
+
+          case 'speak-greeting-now': {
+            const tod = getTimeOfDayGreeting();
+            speakGreeting(tod.text, true);
+            showToast(tod.text);
+            break;
+          }
+
+          case 'test-reminder': {
+            const today = getTodayDateStr();
+            const firstUntaken = appState.medicines.find(m => m.takenDate !== today);
+            const tod = getTimeOfDayGreeting();
+            if (firstUntaken) {
+              simulatedDueIds.add(firstUntaken.id);
+              renderDueBanner();
+              renderScheduleList();
+              playChimeSound();
+              setTimeout(() => {
+                speakGreeting(`Reminder: Time for your ${firstUntaken.name}. ${tod.shortSalutation} God bless you.`);
+              }, 750);
+              showToast(`Reminder triggered for ${firstUntaken.name}!`);
+            } else if (appState.medicines.length === 0) {
+              playChimeSound();
+              setTimeout(() => {
+                speakGreeting(`Add your first medicine to test reminders. ${tod.shortSalutation} God bless you.`);
+              }, 750);
+              showToast('Add a medicine first to test reminders!');
+            } else {
+              playChimeSound();
+              setTimeout(() => {
+                speakGreeting(`All medicines are already taken today! Good going, God bless you.`);
+              }, 750);
+              showToast('All medicines for today are already taken!');
+            }
+            break;
+          }
+
+          case 'switch-tab': {
+            activeTab = btn.getAttribute('data-tab');
+            pendingDeleteMedId = null;
+            pendingDeleteCareId = null;
+            pendingClearHistory = false;
+
+            ['today', 'history', 'careteam'].forEach(tab => {
+              const section = document.getElementById('tab-' + tab);
+              const tabBtn = document.getElementById('tabBtn-' + tab);
+              if (tab === activeTab) {
+                section.classList.remove('hidden');
+                tabBtn.classList.add('bg-tealbrand-700', 'text-white', 'shadow-sm');
+                tabBtn.classList.remove('text-slate-600', 'hover:bg-stone-100');
+              } else {
+                section.classList.add('hidden');
+                tabBtn.classList.remove('bg-tealbrand-700', 'text-white', 'shadow-sm');
+                tabBtn.classList.add('text-slate-600', 'hover:bg-stone-100');
+              }
+            });
+            renderAll();
+            break;
+          }
+
+          case 'set-filter': {
+            activeFilter = btn.getAttribute('data-filter');
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+              if (chip.getAttribute('data-filter') === activeFilter) {
+                chip.classList.remove('bg-white', 'border', 'border-stone-200', 'text-slate-600');
+                chip.classList.add('bg-slate-800', 'text-white', 'font-bold');
+              } else {
+                chip.classList.remove('bg-slate-800', 'text-white', 'font-bold');
+                chip.classList.add('bg-white', 'border', 'border-stone-200', 'text-slate-600');
+              }
+            });
+            renderScheduleList();
+            break;
+          }
+
+          case 'open-add-medicine': {
+            openAddMedicineModal();
+            break;
+          }
+
+          case 'quick-cam-med': {
+            quickCamTargetMedId = btn.getAttribute('data-id');
+            const camInput = document.getElementById('quickCardCamInput');
+            if (camInput) {
+              camInput.value = '';
+              camInput.click();
+            }
+            break;
+          }
+
+          case 'edit-medicine': {
+            openEditMedicineModal(btn.getAttribute('data-id'));
+            break;
+          }
+
+          case 'ask-delete-med': {
+            pendingDeleteMedId = btn.getAttribute('data-id');
+            renderScheduleList();
+            break;
+          }
+
+          case 'confirm-delete-med': {
+            createSafetySnapshot();
+            const delId = btn.getAttribute('data-id');
+            appState.medicines = appState.medicines.filter(m => m.id !== delId);
+            simulatedDueIds.delete(delId);
+            pendingDeleteMedId = null;
+            saveState();
+            renderAll();
+            showToast('Medicine removed');
+            break;
+          }
+
+          case 'mark-taken': {
+            markMedicineTaken(btn.getAttribute('data-id'));
+            break;
+          }
+
+          case 'undo-taken': {
+            const med = appState.medicines.find(m => m.id === btn.getAttribute('data-id'));
+            if (med) {
+              med.takenDate = '';
+              saveState();
+              renderAll();
+              showToast('Dose reset to scheduled');
+            }
+            break;
+          }
+
+          case 'record-mood': {
+            const mood = btn.getAttribute('data-mood');
+            if (lastLoggedHistoryId) {
+              const entry = appState.history.find(h => h.id === lastLoggedHistoryId);
+              if (entry) {
+                entry.mood = mood;
+                saveState();
+                renderHistoryList();
+              }
+            }
+            document.getElementById('moodCheckinBanner').classList.add('hidden');
+            showToast(`Feeling logged: ${mood}`);
+            break;
+          }
+
+          case 'hide-mood': {
+            document.getElementById('moodCheckinBanner').classList.add('hidden');
+            break;
+          }
+
+          case 'select-routine': {
+            selectRoutineChip(btn.getAttribute('data-routine'), true);
+            break;
+          }
+
+          case 'clear-photo': {
+            const prefix = btn.getAttribute('data-prefix');
+            setPhotoPreview(prefix, '');
+            const fileEl = document.getElementById(prefix + 'PhotoInput');
+            if (fileEl) fileEl.value = '';
+            break;
+          }
+
+          case 'open-add-care-member': {
+            openAddCareMemberModal();
+            break;
+          }
+
+          case 'edit-care-member': {
+            openEditCareMemberModal(btn.getAttribute('data-id'));
+            break;
+          }
+
+          case 'ask-delete-care': {
+            pendingDeleteCareId = btn.getAttribute('data-id');
+            renderCareTeamList();
+            break;
+          }
+
+          case 'confirm-delete-care': {
+            createSafetySnapshot();
+            const delId = btn.getAttribute('data-id');
+            appState.careTeam = appState.careTeam.filter(c => c.id !== delId);
+            pendingDeleteCareId = null;
+            saveState();
+            renderAll();
+            showToast('Care Team member removed');
+            break;
+          }
+
+          case 'play-chime': {
+            const tone = btn.getAttribute('data-tone');
+            appState.selectedTone = tone;
+            saveState();
+            playChimeSound(tone);
+            showToast('Selected & playing calming chime');
+            break;
+          }
+
+          case 'save-music-url': {
+            const urlVal = (document.getElementById('musicPlaylistUrl').value || '').trim();
+            appState.musicUrl = urlVal;
+            saveState();
+            showToast(urlVal ? 'Morning playlist saved!' : 'Playlist URL cleared');
+            break;
+          }
+
+          case 'open-saved-playlist': {
+            const urlVal = (document.getElementById('musicPlaylistUrl').value || appState.musicUrl || '').trim();
+            if (!urlVal) {
+              showToast('Paste a playlist link first or tap YouTube Music below');
+            } else {
+              window.open(urlVal, '_blank', 'noopener,noreferrer');
+            }
+            break;
+          }
+
+          case 'export-backup': {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `medtrack-backup-${getTodayDateStr()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('JSON Backup downloaded!');
+            break;
+          }
+
+          case 'trigger-import': {
+            const impInput = document.getElementById('importBackupInput');
+            if (impInput) {
+              impInput.value = '';
+              impInput.click();
+            }
+            break;
+          }
+
+          case 'clear-history': {
+            if (!pendingClearHistory) {
+              pendingClearHistory = true;
+              renderHistoryList();
+            } else {
+              createSafetySnapshot();
+              appState.history = [];
+              pendingClearHistory = false;
+              saveState();
+              renderAll();
+              showToast('History cleared');
+            }
+            break;
+          }
+        }
+      }
+
+      function bindFormAndInputListeners() {
+        // Medicine Add/Edit Form Submit
+        const medForm = document.getElementById('medicineForm');
+        if (medForm) {
+          medForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const editId = document.getElementById('editMedId').value;
+            const name = document.getElementById('medName').value.trim();
+            const dosage = document.getElementById('medDosage').value.trim();
+            const routine = document.getElementById('medRoutine').value;
+            const time = document.getElementById('medTime').value;
+            const stock = document.getElementById('medStock').value.trim();
+            const notes = document.getElementById('medNotes').value.trim();
+            const photo = document.getElementById('medPhotoData').value;
+            const doctorName = document.getElementById('medDoctorName').value.trim();
+            const doctorPhone = document.getElementById('medDoctorPhone').value.trim();
+            const doctorPhoto = document.getElementById('docPhotoData').value;
+            const storeName = document.getElementById('medStoreName').value.trim();
+            const storePhone = document.getElementById('medStorePhone').value.trim();
+            const storePhoto = document.getElementById('storePhotoData').value;
+
+            if (!name || !dosage) return;
+
+            if (editId) {
+              const med = appState.medicines.find(m => m.id === editId);
+              if (med) {
+                med.name = name;
+                med.dosage = dosage;
+                med.routine = routine;
+                med.time = time;
+                med.stock = stock;
+                med.notes = notes;
+                med.photo = photo;
+                med.doctorName = doctorName;
+                med.doctorPhone = doctorPhone;
+                med.doctorPhoto = doctorPhoto;
+                med.storeName = storeName;
+                med.storePhone = storePhone;
+                med.storePhoto = storePhoto;
+              }
+            } else {
+              appState.medicines.push({
+                id: 'med-' + Date.now(),
+                name,
+                dosage,
+                routine,
+                time,
+                stock,
+                notes,
+                photo,
+                doctorName,
+                doctorPhone,
+                doctorPhoto,
+                storeName,
+                storePhone,
+                storePhoto,
+                takenDate: ''
+              });
+            }
+
+            // Sync Doctor & Store to Care Team if entered
+            syncCareMemberFromMedicine('Doctor', doctorName, doctorPhone, doctorPhoto);
+            syncCareMemberFromMedicine('Medical Store', storeName, storePhone, storePhoto);
+
+            saveState();
+            closeModal('medicineModal');
+            renderAll();
+            showToast(editId ? 'Medicine updated!' : 'Medicine added to schedule!');
+          });
+        }
+
+        // Care Team Member Form Submit
+        const careForm = document.getElementById('careMemberForm');
+        if (careForm) {
+          careForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const editId = document.getElementById('editCareId').value;
+            const role = document.getElementById('careRole').value;
+            const name = document.getElementById('careName').value.trim();
+            const phone = document.getElementById('carePhone').value.trim();
+            const note = document.getElementById('careNote').value.trim();
+            const photo = document.getElementById('carePhotoData').value;
+
+            if (!name || !phone) return;
+
+            if (editId) {
+              const member = appState.careTeam.find(c => c.id === editId);
+              if (member) {
+                member.role = role;
+                member.name = name;
+                member.phone = phone;
+                member.note = note;
+                member.photo = photo;
+              }
+            } else {
+              appState.careTeam.push({
+                id: 'care-' + Date.now(),
+                role,
+                name,
+                phone,
+                note,
+                photo
+              });
+            }
+
+            saveState();
+            closeModal('careMemberModal');
+            renderAll();
+            showToast(editId ? 'Care Team member updated!' : 'Care Team member added!');
+          });
+        }
+
+        // Dropdown pickers inside Medicine Form
+        const docSelect = document.getElementById('savedDoctorSelect');
+        if (docSelect) {
+          docSelect.addEventListener('change', function () {
+            const picked = appState.careTeam.find(c => c.id === this.value);
+            if (picked) {
+              document.getElementById('medDoctorName').value = picked.name || '';
+              document.getElementById('medDoctorPhone').value = picked.phone || '';
+              setPhotoPreview('doc', picked.photo || '');
+            }
+          });
+        }
+
+        const storeSelect = document.getElementById('savedStoreSelect');
+        if (storeSelect) {
+          storeSelect.addEventListener('change', function () {
+            const picked = appState.careTeam.find(c => c.id === this.value);
+            if (picked) {
+              document.getElementById('medStoreName').value = picked.name || '';
+              document.getElementById('medStorePhone').value = picked.phone || '';
+              setPhotoPreview('store', picked.photo || '');
+            }
+          });
+        }
+
+        // Photo Upload File Inputs
+        ['med', 'doc', 'store', 'care'].forEach(prefix => {
+          const inputEl = document.getElementById(prefix + 'PhotoInput');
+          if (inputEl) {
+            inputEl.addEventListener('change', function (e) {
+              const file = e.target.files && e.target.files[0];
+              if (file) {
+                compressImageFile(file, function (compressedUrl) {
+                  setPhotoPreview(prefix, compressedUrl);
+                });
+              }
+            });
+          }
+        });
+
+        // Quick Camera Input on Medicine Cards
+        const quickCardCam = document.getElementById('quickCardCamInput');
+        if (quickCardCam) {
+          quickCardCam.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (file && quickCamTargetMedId) {
+              const targetId = quickCamTargetMedId;
+              compressImageFile(file, function (compressedUrl) {
+                const med = appState.medicines.find(m => m.id === targetId);
+                if (med) {
+                  med.photo = compressedUrl;
+                  saveState();
+                  renderAll();
+                  showToast('Medicine strip photo updated!');
+                }
+                quickCamTargetMedId = null;
+              });
+            }
+          });
+        }
+
+        // JSON Backup Import Input
+        const importInput = document.getElementById('importBackupInput');
+        if (importInput) {
+          importInput.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+              try {
+                const parsed = JSON.parse(evt.target.result);
+                if (parsed && Array.isArray(parsed.medicines)) {
+                  createSafetySnapshot();
+                  appState = {
+                    soundEnabled: parsed.soundEnabled !== false,
+                    voiceEnabled: parsed.voiceEnabled !== false,
+                    selectedTone: parsed.selectedTone || 'flute',
+                    musicUrl: parsed.musicUrl || '',
+                    streak: parsed.streak || 0,
+                    lastStreakDate: parsed.lastStreakDate || '',
+                    medicines: parsed.medicines,
+                    history: Array.isArray(parsed.history) ? parsed.history : [],
+                    careTeam: Array.isArray(parsed.careTeam) ? parsed.careTeam : []
+                  };
+                  saveState();
+                  renderAll();
+                  showToast('Backup restored successfully!');
+                } else {
+                  showToast('Invalid backup file format');
+                }
+              } catch (err) {
+                showToast('Could not read backup file');
+              }
+            };
+            reader.readAsText(file);
+          });
+        }
+      }
+
+      function init() {
+        createSafetySnapshot();
+        setupPwaIconsAndServiceWorker();
+        document.addEventListener('click', handleGlobalClick);
+        bindFormAndInputListeners();
+        renderAll();
+      }
+
+      // Generate 192x192 & 512x512 MedTrack Christ-halo app icons on offscreen Canvas,
+      // attach Apple Touch Icon + fallback inline manifest if needed, and register ./sw.js safely
+      function renderMedTrackBadgeIcon(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        const s = size / 48;
+        ctx.save();
+
+        // Rounded square background for Android adaptive/maskable icons
+        const radius = size * 0.22;
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#115E59');
+        grad.addColorStop(1, '#134E4A');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(size - radius, 0);
+        ctx.quadraticCurveTo(size, 0, size, radius);
+        ctx.lineTo(size, size - radius);
+        ctx.quadraticCurveTo(size, size, size - radius, size);
+        ctx.lineTo(radius, size);
+        ctx.quadraticCurveTo(0, size, 0, size - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle gold border ring
+        ctx.strokeStyle = 'rgba(252, 211, 77, 0.45)';
+        ctx.lineWidth = 1.2 * s;
+        ctx.stroke();
+
+        ctx.scale(s, s);
+
+        // Warm Gold Sacred Halo
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.92)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(24, 14, 10.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.setLineDash([2, 2]);
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.7)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.arc(24, 14, 8.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Gentle Flowing Hair
+        ctx.strokeStyle = '#FDE68A';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(18.2, 14.5);
+        ctx.quadraticCurveTo(17.1, 19.5, 17.5, 23.6);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(29.8, 14.5);
+        ctx.quadraticCurveTo(30.9, 19.5, 30.5, 23.6);
+        ctx.stroke();
+
+        // Calm Face
+        ctx.fillStyle = 'rgba(255, 251, 235, 0.16)';
+        ctx.strokeStyle = '#FEF3C7';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(20, 13.5);
+        ctx.bezierCurveTo(20, 10.9, 21.8, 9.2, 24, 9.2);
+        ctx.bezierCurveTo(26.2, 9.2, 28, 10.9, 28, 13.5);
+        ctx.bezierCurveTo(28, 16.4, 26.2, 18.6, 24, 18.6);
+        ctx.bezierCurveTo(21.8, 18.6, 20, 16.4, 20, 13.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Serene Closed Eyes & Gentle Expression
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(21.6, 13.4);
+        ctx.quadraticCurveTo(22.4, 14.0, 23.2, 13.4);
+        ctx.moveTo(24.8, 13.4);
+        ctx.quadraticCurveTo(25.6, 14.0, 26.4, 13.4);
+        ctx.moveTo(23.1, 16.2);
+        ctx.quadraticCurveTo(24.0, 16.7, 24.9, 16.2);
+        ctx.stroke();
+
+        // Flowing Robe & Peaceful Welcoming Arms
+        ctx.strokeStyle = '#FEF3C7';
+        ctx.lineWidth = 1.7;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(11, 33.5);
+        ctx.quadraticCurveTo(15.5, 25.0, 21.5, 22.2);
+        ctx.lineTo(26.5, 22.2);
+        ctx.quadraticCurveTo(32.5, 25.0, 37, 33.5);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 251, 235, 0.12)';
+        ctx.strokeStyle = '#FDE68A';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(19.5, 23.2);
+        ctx.lineTo(17.2, 39.5);
+        ctx.lineTo(30.8, 39.5);
+        ctx.lineTo(28.5, 23.2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#FEF3C7';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(21.5, 27.5);
+        ctx.quadraticCurveTo(24.0, 29.2, 26.5, 27.5);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FBBF24';
+        ctx.beginPath();
+        ctx.arc(24, 26.2, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        return canvas.toDataURL('image/png');
+      }
+
+      function setupPwaIconsAndServiceWorker() {
+        try {
+          const icon192 = renderMedTrackBadgeIcon(192);
+          const icon512 = renderMedTrackBadgeIcon(512);
+          const appleLink = document.getElementById('appleTouchIconLink');
+          if (appleLink && icon192) {
+            appleLink.href = icon192;
+          }
+
+          // If external ./manifest.json is missing (e.g., standalone preview), attach a dynamic data-URL manifest
+          if (window.location.protocol.startsWith('http')) {
+            fetch('./manifest.json', { method: 'HEAD' })
+              .then(res => {
+                if (!res.ok) attachFallbackManifest(icon192, icon512);
+              })
+              .catch(() => attachFallbackManifest(icon192, icon512));
+          } else {
+            attachFallbackManifest(icon192, icon512);
+          }
+
+          // Register service worker safely only on http/https origins
+          if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          }
+        } catch (e) {
+          // Graceful fallback in restricted preview iframes
+        }
+      }
+
+      function attachFallbackManifest(icon192, icon512) {
+        const manifestLink = document.getElementById('appManifestLink');
+        if (!manifestLink || !icon192 || !icon512) return;
+        const manifestObj = {
+          name: 'MedTrack — Personal Medication & Care Companion',
+          short_name: 'MedTrack',
+          description: 'Personal medication reminder, daily routine tracker, voice care companion, and emergency SOS card.',
+          start_url: './index.html',
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#FAF8F5',
+          theme_color: '#0f766e',
+          categories: ['health', 'medical', 'lifestyle'],
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const encoded = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        manifestLink.href = encoded;
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
 </body>
 </html>
