@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medtrack-v1';
+const CACHE_NAME = 'medtrack-v2';
 const APP_FILES = ['/', '/index.html', '/manifest.json', '/privacy.html'];
 
 self.addEventListener('install', (event) => {
@@ -12,6 +12,22 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  const medicineId = event.notification.data && event.notification.data.medicineId;
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const appClient = clients.find((client) => new URL(client.url).origin === self.location.origin);
+      if (appClient) {
+        appClient.focus();
+        appClient.postMessage({ type: 'medtrack-reminder-click', medicineId });
+        return;
+      }
+      return self.clients.openWindow('./');
+    })
   );
 });
 

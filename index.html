@@ -58,6 +58,76 @@
     .sos-pulse {
       animation: softPulse 2.4s infinite;
     }
+
+    button,
+    a[href^="tel:"],
+    a[href^="sms:"],
+    a[href^="https://wa.me/"] {
+      background-color: #172554 !important;
+      border-color: #334155 !important;
+      color: #fff !important;
+    }
+
+    a[href^="tel:"] *,
+    a[href^="sms:"] *,
+    a[href^="https://wa.me/"] * {
+      color: #fff !important;
+    }
+
+    button:hover,
+    a[href^="tel:"]:hover,
+    a[href^="sms:"]:hover,
+    a[href^="https://wa.me/"]:hover {
+      background-color: #0f172a !important;
+    }
+
+    button:focus-visible,
+    a[href^="tel:"]:focus-visible,
+    a[href^="sms:"]:focus-visible,
+    a[href^="https://wa.me/"]:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    input:not([type="hidden"]),
+    select,
+    textarea {
+      background-color: #0f172a !important;
+      border-color: #475569 !important;
+      color: #fff !important;
+      color-scheme: dark;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #cbd5e1 !important;
+      opacity: 1;
+    }
+
+    select option {
+      background-color: #0f172a;
+      color: #fff;
+    }
+
+    input[type="file"]::file-selector-button {
+      background-color: #172554;
+      border: 1px solid #64748b;
+      border-radius: 0.75rem;
+      color: #fff;
+      padding: 0.5rem 0.875rem;
+    }
+
+    input:not([type="hidden"]):focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -109,6 +179,10 @@
         <button type="button" id="voiceToggleBtn" data-action="toggle-voice" class="px-3 py-2 rounded-xl bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
           <span id="voiceIcon">🗣️</span>
           <span id="voiceLabel" class="hidden md:inline">Voice On</span>
+        </button>
+
+        <button type="button" id="notificationToggleBtn" data-action="enable-notifications" title="Enable browser notifications; keep MedTrack open for scheduled reminders" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-95 cursor-pointer">
+          Enable Alerts
         </button>
 
         <button type="button" data-action="test-reminder" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition active:scale-95 cursor-pointer">
@@ -721,6 +795,10 @@
             if (!parsed.profile || typeof parsed.profile !== 'object') {
               parsed.profile = {};
             }
+            parsed.notificationsEnabled = parsed.notificationsEnabled === true;
+            if (!parsed.reminderAlerts || typeof parsed.reminderAlerts !== 'object') {
+              parsed.reminderAlerts = {};
+            }
             return parsed;
           }
         } catch (e) {
@@ -761,7 +839,9 @@
           medicines: [],
           history: [],
           careTeam: [],
-          profile: { login: '', email: '', phone: '' }
+          profile: { login: '', email: '', phone: '' },
+          notificationsEnabled: false,
+          reminderAlerts: {}
         };
       }
 
@@ -813,6 +893,85 @@
         const dueDate = new Date();
         dueDate.setHours(hh, mm, 0, 0);
         return now >= dueDate;
+      }
+
+      function createRecordId(prefix) {
+        const uniquePart = window.crypto && typeof window.crypto.randomUUID === 'function'
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        return `${prefix}-${uniquePart}`;
+      }
+
+      function renderNotificationControl() {
+        const button = document.getElementById('notificationToggleBtn');
+        if (!button) return;
+        if (!('Notification' in window)) {
+          button.textContent = 'Alerts Unavailable';
+          button.disabled = true;
+        } else if (Notification.permission === 'granted' && appState.notificationsEnabled) {
+          button.textContent = 'Alerts On';
+        } else if (Notification.permission === 'denied') {
+          button.textContent = 'Alerts Blocked';
+        } else {
+          button.textContent = 'Enable Alerts';
+        }
+      }
+
+      async function enableMedicationNotifications() {
+        if (!('Notification' in window)) {
+          showToast('This browser does not support medication notifications');
+          return;
+        }
+        if (!window.isSecureContext) {
+          showToast('Medication notifications require a secure HTTPS connection');
+          return;
+        }
+
+        const permission = await Notification.requestPermission();
+        appState.notificationsEnabled = permission === 'granted';
+        saveState();
+        renderNotificationControl();
+        showToast(permission === 'granted'
+          ? 'Medication alerts enabled while MedTrack is open'
+          : 'Notification permission was not granted');
+        if (permission === 'granted') checkMedicationReminders();
+      }
+
+      async function showMedicationNotification(med) {
+        const options = {
+          body: `${med.dosage} • ${med.routine} • ${formatTime12h(med.time)}`,
+          vibrate: [200, 100, 200],
+          tag: `medtrack-${med.id}`,
+          data: { medicineId: med.id }
+        };
+        if ('serviceWorker' in navigator) {
+          const registration = await navigator.serviceWorker.ready;
+          await registration.showNotification(`Time for ${med.name}`, options);
+          return;
+        }
+        new Notification(`Time for ${med.name}`, options);
+      }
+
+      function checkMedicationReminders() {
+        if (!appState.notificationsEnabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+
+        const today = getTodayDateStr();
+        appState.reminderAlerts = appState.reminderAlerts || {};
+        const dueMedicines = appState.medicines.filter(med => {
+          const alertKey = `${today}:${med.id}`;
+          return isMedicineDueNow(med) && !appState.reminderAlerts[alertKey];
+        });
+        if (dueMedicines.length === 0) return;
+
+        dueMedicines.forEach(med => {
+          appState.reminderAlerts[`${today}:${med.id}`] = true;
+        });
+        saveState();
+        dueMedicines.forEach(med => {
+          showMedicationNotification(med).catch(() => {
+            showToast(`Could not display a reminder for ${med.name}`);
+          });
+        });
       }
 
       // Toast helper
@@ -1234,6 +1393,7 @@
             vBtn.classList.add('bg-stone-100', 'text-slate-500', 'border-stone-200');
           }
         }
+        renderNotificationControl();
 
         // Tab counts
         document.getElementById('historyCountBadge').textContent = appState.history.length;
@@ -1267,7 +1427,23 @@
         badge.textContent = `${dueMeds.length} Due`;
         list.innerHTML = dueMeds
           .map(
-            med => `
+            med => {
+              const caregivers = appState.careTeam.filter(member =>
+                member.role === 'Family Caregiver' && member.phone && /\d{5,}/.test(member.phone.replace(/\D/g, ''))
+              );
+              const message = `Medication reminder: It is time to take ${med.name} (${med.dosage}), scheduled for ${formatTime12h(med.time)}.`;
+              const encodedMessage = encodeURIComponent(message);
+              const sendLinks = caregivers.map(member => {
+                const smsPhone = member.phone.replace(/[^\d+]/g, '');
+                const whatsappPhone = member.phone.replace(/\D/g, '');
+                if (!whatsappPhone) return '';
+                return `
+                  <span class="text-xs text-slate-600">${escapeHtml(member.name)}:</span>
+                  <a href="https://wa.me/${whatsappPhone}?text=${encodedMessage}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-bold">WhatsApp</a>
+                  <a href="sms:${smsPhone}?body=${encodedMessage}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold">SMS</a>
+                `;
+              }).join('');
+              return `
             <div class="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-2 shadow-2xs">
               <div class="min-w-0">
                 <p class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(med.name)} <span class="text-xs font-semibold text-slate-500">(${escapeHtml(med.dosage)})</span></p>
@@ -1277,7 +1453,11 @@
                 ✓ Mark Taken
               </button>
             </div>
-          `
+            ${sendLinks
+              ? `<div class="flex flex-wrap items-center gap-2 pl-2">${sendLinks}</div>`
+              : '<p class="pl-2 text-xs text-slate-600">Add a Family Caregiver with a phone number in Care Team to send this reminder by WhatsApp or SMS.</p>'}
+          `;
+            }
           )
           .join('');
       }
@@ -1663,6 +1843,7 @@
               simulatedDueIds.add(firstUntaken.id);
               renderDueBanner();
               renderScheduleList();
+              checkMedicationReminders();
               playChimeSound();
               setTimeout(() => {
                 speakGreeting(`Reminder: Time for your ${firstUntaken.name}. ${tod.shortSalutation} God bless you.`);
@@ -1681,6 +1862,13 @@
               }, 750);
               showToast('All medicines for today are already taken!');
             }
+            break;
+          }
+
+          case 'enable-notifications': {
+            enableMedicationNotifications().catch(() => {
+              showToast('Could not enable medication notifications');
+            });
             break;
           }
 
@@ -1923,6 +2111,7 @@
         if (medForm) {
           medForm.addEventListener('submit', function (e) {
             e.preventDefault();
+            if (!medForm.reportValidity()) return;
             const editId = document.getElementById('editMedId').value;
             const name = document.getElementById('medName').value.trim();
             const dosage = document.getElementById('medDosage').value.trim();
@@ -1938,28 +2127,33 @@
             const storePhone = document.getElementById('medStorePhone').value.trim();
             const storePhoto = document.getElementById('storePhotoData').value;
 
-            if (!name || !dosage) return;
+            if (!name || !dosage || !routine || !time) {
+              showToast('Enter the medicine name, dosage, routine, and reminder time');
+              return;
+            }
 
             if (editId) {
               const med = appState.medicines.find(m => m.id === editId);
-              if (med) {
-                med.name = name;
-                med.dosage = dosage;
-                med.routine = routine;
-                med.time = time;
-                med.stock = stock;
-                med.notes = notes;
-                med.photo = photo;
-                med.doctorName = doctorName;
-                med.doctorPhone = doctorPhone;
-                med.doctorPhoto = doctorPhoto;
-                med.storeName = storeName;
-                med.storePhone = storePhone;
-                med.storePhoto = storePhoto;
+              if (!med) {
+                showToast('Could not find the medicine to update');
+                return;
               }
+              med.name = name;
+              med.dosage = dosage;
+              med.routine = routine;
+              med.time = time;
+              med.stock = stock;
+              med.notes = notes;
+              med.photo = photo;
+              med.doctorName = doctorName;
+              med.doctorPhone = doctorPhone;
+              med.doctorPhoto = doctorPhoto;
+              med.storeName = storeName;
+              med.storePhone = storePhone;
+              med.storePhoto = storePhoto;
             } else {
               appState.medicines.push({
-                id: 'med-' + Date.now(),
+                id: createRecordId('med'),
                 name,
                 dosage,
                 routine,
@@ -1993,6 +2187,7 @@
         if (careForm) {
           careForm.addEventListener('submit', function (e) {
             e.preventDefault();
+            if (!careForm.reportValidity()) return;
             const editId = document.getElementById('editCareId').value;
             const role = document.getElementById('careRole').value;
             const name = document.getElementById('careName').value.trim();
@@ -2000,20 +2195,25 @@
             const note = document.getElementById('careNote').value.trim();
             const photo = document.getElementById('carePhotoData').value;
 
-            if (!name || !phone) return;
+            if (!name || !phone) {
+              showToast('Enter a name and contact number');
+              return;
+            }
 
             if (editId) {
               const member = appState.careTeam.find(c => c.id === editId);
-              if (member) {
-                member.role = role;
-                member.name = name;
-                member.phone = phone;
-                member.note = note;
-                member.photo = photo;
+              if (!member) {
+                showToast('Could not find the Care Team member to update');
+                return;
               }
+              member.role = role;
+              member.name = name;
+              member.phone = phone;
+              member.note = note;
+              member.photo = photo;
             } else {
               appState.careTeam.push({
-                id: 'care-' + Date.now(),
+                id: createRecordId('care'),
                 role,
                 name,
                 phone,
@@ -2118,7 +2318,11 @@
                           email: typeof parsed.profile.email === 'string' ? parsed.profile.email : '',
                           phone: typeof parsed.profile.phone === 'string' ? parsed.profile.phone : ''
                         }
-                      : { login: '', email: '', phone: '' }
+                      : { login: '', email: '', phone: '' },
+                    notificationsEnabled: parsed.notificationsEnabled === true,
+                    reminderAlerts: parsed.reminderAlerts && typeof parsed.reminderAlerts === 'object'
+                      ? parsed.reminderAlerts
+                      : {}
                   };
                   saveState();
                   renderAll();
@@ -2139,8 +2343,17 @@
         createSafetySnapshot();
         setupPwaIconsAndServiceWorker();
         document.addEventListener('click', handleGlobalClick);
+        document.addEventListener('visibilitychange', checkMedicationReminders);
+        navigator.serviceWorker?.addEventListener('message', event => {
+          if (event.data?.type !== 'medtrack-reminder-click') return;
+          const med = appState.medicines.find(item => item.id === event.data.medicineId);
+          if (med) showToast(`Reminder: Time for ${med.name}`);
+          document.getElementById('dueBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
         bindFormAndInputListeners();
         renderAll();
+        checkMedicationReminders();
+        window.setInterval(checkMedicationReminders, 30000);
       }
 
       // Generate 192x192 & 512x512 MedTrack Christ-halo app icons on offscreen Canvas,
