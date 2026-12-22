@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medtrack-v1';
+const CACHE_NAME = 'medtrack-v2';
 const APP_FILES = ['/', '/index.html', '/manifest.json', '/privacy.html'];
 
 self.addEventListener('install', (event) => {
@@ -17,6 +17,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Leave Firebase Auth, Firestore streaming, and other cross-origin requests to the network.
+  if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {

@@ -11,5 +11,8 @@
   "devDependencies": {
     "tailwindcss": "^3.4.17",
     "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "firebase": "^12.19.0"
   }
 }
