@@ -23,7 +23,9 @@ app.innerHTML = `
     .metric { margin-top: 14px; font-size: 28px; font-weight: 750; }
     .wide { grid-column: span 2; }
     .empty { min-height: 170px; display: grid; place-items: center; text-align: center; color: #73829a; border: 2px dashed #dde5ef; border-radius: 14px; }
-    .button { border: 0; border-radius: 10px; background: #2457d6; color: white; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+    button, [role="tab"] { border: 0; border-radius: 10px; background: #173b8f; color: #fff; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+    button:hover, [role="tab"]:hover { background: #102f73; }
+    button:focus-visible, [role="tab"]:focus-visible { outline: 3px solid #183153; outline-offset: 3px; }
     @media (max-width: 720px) {
       .grid { grid-template-columns: 1fr; }
       .wide { grid-column: auto; }
