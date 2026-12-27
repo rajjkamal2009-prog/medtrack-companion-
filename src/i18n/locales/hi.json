@@ -1,0 +1,15 @@
+{
+"app": {
+"name": "MedTrack Companion",
+"tagline": "व्यक्तिगत दवा और रिमाइंडर साथी",
+"version": "संस्करण",
+"loading": "MedTrack लोड हो रहा है..."
+},
+"nav": {
+"dashboard": "डैशबोर्ड",
+"medications": "दवाइयाँ",
+"reminders": "रिमाइंडर",
+"reports": "रिपोर्ट्स",
+"settings": "सेटिंग्स"
+}
+}
