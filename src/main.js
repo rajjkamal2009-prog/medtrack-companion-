@@ -37,7 +37,7 @@ app.innerHTML = `
       <div class="brand">
         <div class="brand-mark">+</div>
         <div>
-          <h1>MedTrack Companion</h1><select id="language-select">
+          <select id="language-select" aria-label="Select Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="raj">राजस्थानी</option><option value="ml">മലയാളം</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option><option value="fr">Français</option><option value="ja">日本語</option><option value="ru">Русский</option></select>
           <p>Your daily medication companion</p>
         </div>
       </div>
