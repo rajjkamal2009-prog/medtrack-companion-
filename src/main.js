@@ -37,7 +37,7 @@ app.innerHTML = `
       <div class="brand">
         <div class="brand-mark">+</div>
         <div>
-          <h1>MedTrack Companion</h1>
+          <h1>MedTrack Companion</h1><select id="language-select">
           <p>Your daily medication companion</p>
         </div>
       </div>
@@ -79,3 +79,4 @@ app.innerHTML = `
 document.querySelector('#add-medication')?.addEventListener('click', () => {
   alert('Medication setup is ready to be added.');
 });
+: document.getElementById('language-select').addEventListener('change', (event) => { console.log(' Language Selected: ', event.target.value); });
