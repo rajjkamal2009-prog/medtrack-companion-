@@ -166,6 +166,9 @@
 
       <!-- Header Quick Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <select id="languageSelect" aria-label="Select language" title="Language" class="max-w-32 px-2 py-2 rounded-xl border border-stone-200 text-xs sm:text-sm font-semibold cursor-pointer">
+        </select>
+
         <button type="button" data-action="open-modal" data-target="musicModal" class="px-3 py-2 rounded-xl bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
           <span>🎵</span>
           <span class="hidden sm:inline">Music</span>
@@ -1073,14 +1076,18 @@
             return;
           }
           window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(text);
+          const locale = window.medtrackI18n?.getLocale() || document.documentElement.lang || 'en';
+          const spokenText = window.medtrackI18n?.translateMessage(text, locale) || text;
+          const utterance = new SpeechSynthesisUtterance(spokenText);
+          utterance.lang = locale;
           utterance.rate = 0.94;
           utterance.pitch = 1.02;
           utterance.volume = 1.0;
 
           const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
           const preferredVoice =
-            voices.find(v => /en-(IN|GB|US)/i.test(v.lang) && /female|google|natural|samantha|heera|veena/i.test(v.name)) ||
+            voices.find(v => v.lang.toLowerCase().startsWith(locale.toLowerCase()) && /female|google|natural|samantha|heera|veena/i.test(v.name)) ||
+            voices.find(v => v.lang.toLowerCase().startsWith(locale.toLowerCase())) ||
             voices.find(v => /en/i.test(v.lang));
           if (preferredVoice) {
             utterance.voice = preferredVoice;
@@ -1313,7 +1320,7 @@
         // Log entry to History
         const now = new Date();
         const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const dateStr = now.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+        const dateStr = now.toLocaleDateString(document.documentElement.lang || 'en', { day: 'numeric', month: 'short', year: 'numeric' });
         const histEntry = {
           id: 'hist-' + Date.now(),
           medName: med.name,
@@ -1402,7 +1409,7 @@
         // Today's formatted date
         const dLabel = document.getElementById('todayDateLabel');
         if (dLabel) {
-          dLabel.textContent = new Date().toLocaleDateString([], {
+          dLabel.textContent = new Date().toLocaleDateString(document.documentElement.lang || 'en', {
             weekday: 'long',
             day: 'numeric',
             month: 'long',
@@ -2544,6 +2551,10 @@
         init();
       }
     })();
+  </script>
+  <script type="module">
+    import { initializeI18n } from './src/src/i18n/runtime.js';
+    initializeI18n(document.getElementById('languageSelect'));
   </script>
 </body>
 </html>

@@ -22,7 +22,7 @@ export interface LocaleMeta {
 export const DEFAULT_LOCALE: LocaleCode = "en";
 export const LOCALE_STORAGE_KEY = "medtrack_locale";
 
-export const SUPPORTED_LOCALES: Record&lt;LocaleCode, LocaleMeta&gt; = {
+export const SUPPORTED_LOCALES: Record<LocaleCode, LocaleMeta> = {
   en: { code: "en", label: "English", nativeLabel: "English", dir: "ltr" },
   hi: { code: "hi", label: "Hindi", nativeLabel: "हिन्दी", dir: "ltr" },
   mr: { code: "mr", label: "Marathi", nativeLabel: "मराठी", dir: "ltr" },
@@ -50,13 +50,13 @@ export interface TranslationDictionary {
   errors: { generic: string; network: string; unauthorized: string };
 }
 
-type DotPaths&lt;T, Prefix extends string = ""&gt; = {
-  [K in keyof T &amp; string]: T[K] extends Record&lt;string, unknown&gt;
-    ? DotPaths&lt;T[K], `${Prefix}${K}.${string &amp; ""}` extends never ? never : `${Prefix}${K}.${DotPaths&lt;T[K], ""&gt;}`&gt;
+type DotPaths<T, Prefix extends string = ""> = {
+  [K in keyof T & string]: T[K] extends Record<string, unknown>
+    ? DotPaths<T[K], `${Prefix}${K}.${string & ""}` extends never ? never : `${Prefix}${K}.${DotPaths<T[K], "">}`>
     : `${Prefix}${K}`;
-}[keyof T &amp; string];
+}[keyof T & string];
 
-export type TranslationKey = DotPaths&lt;TranslationDictionary&gt;;
+export type TranslationKey = DotPaths<TranslationDictionary>;
 
 export function isLocaleCode(value: string): value is LocaleCode {
   return value in SUPPORTED_LOCALES;
