@@ -1,0 +1,68 @@
+{
+"locale": "bgc-IN",
+"language": "Haryanvi",
+"nativeName": "हरियाणवी",
+"fallbackLocale": "hi-IN",
+"app": {
+"name": "MedTrack Companion",
+"tagline": "रोज़ की दवाइयों का साथी",
+"loading": "लोड हो रह्या सै...",
+"save": "सेव करो",
+"cancel": "रद्द करो",
+"delete": "हटाओ",
+"edit": "बदलो",
+"confirm": "पक्का करो",
+"done": "हो ग्या",
+"search": "खोजो",
+"settings": "सेटिंग्स",
+"profile": "प्रोफ़ाइल",
+"language": "भाषा",
+"offlineNotice": "ऑफ़लाइन मोड — बदलाव सेव हो ज्यांगे"
+},
+"navigation": {
+"home": "होम",
+"medications": "दवाइयाँ",
+"schedule": "टाइम-टेबल",
+"reminders": "याद दिलाणा",
+"history": "इतिहास",
+"reports": "रिपोर्ट"
+},
+"medications": {
+"title": "मेरी दवाइयाँ",
+"addMedication": "दवाई जोड़ो",
+"editMedication": "दवाई बदलो",
+"name": "दवाई का नाम",
+"dosage": "खुराक",
+"frequency": "कितने बखत में",
+"instructions": "खाण के नियम",
+"beforeMeal": "खाण तै पैहले",
+"afterMeal": "खाण के बाद",
+"withMeal": "खाण के साथ",
+"emptyState": "कोई दवाई नहीं जोड़ी गई सै।",
+"activeCount": "{{count}} दवाई चालू सैं"
+},
+"reminders": {
+"title": "दवाई के रिमाइंडर",
+"dueNow": "इब लेण का बखत हो ग्या",
+"markTaken": "ली जा चुकी",
+"skip": "छोड़ो",
+"snooze": "थोड़ी देर बाद याद दिलाओ",
+"takenAt": "{{time}} पै ली थी",
+"missed": "छूट गई",
+"upcoming": "आण आळी खुराक"
+},
+"adherence": {
+"title": "नियमितता",
+"rate": "{{rate}}% नियमितता",
+"streak": "{{days}} दिन की लड़ी",
+"onTime": "टाइम पै ली",
+"late": "देरी तै ली",
+"skipped": "छोड़ी गई"
+},
+"errors": {
+"generic": "कुछ गड़बड़ हो गई सै। फेर कोशिश करो।",
+"network": "इंटरनेट कोनी चल रह्या। कनेक्शन जाँचो।",
+"requiredField": "यो खाणा भरणा ज़रूरी सै।",
+"permissionDenied": "इजाज़त कोनी मिली।"
+}
+}

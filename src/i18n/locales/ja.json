@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "MedTrack Companion",
+    "tagline": "毎日の薬とケアの相棒",
+    "today": "今日",
+    "history": "履歴",
+    "careTeam": "ケアチーム",
+    "soundOn": "音声 オン",
+    "soundOff": "音声 オフ",
+    "testReminder": "リマインダーをテスト",
+    "dismiss": "閉じる",
+    "cancelEdit": "編集をキャンセル",
+    "takenToday": "今日服用",
+    "dayStreak": "連続記録"
+  },
+  "reminder": {
+    "dueTitle": "リマインダー：薬の時間です",
+    "takeNow": "今すぐ服用",
+    "snooze": "後で通知",
+    "skip": "スキップ"
+  },
+  "medicine": {
+    "addTitle": "薬を追加",
+    "editTitle": "薬を編集",
+    "nameLabel": "薬の名前",
+    "dosageLabel": "用量",
+    "scheduleLabel": "時間・スケジュール",
+    "notesLabel": "メモ",
+    "save": "保存",
+    "delete": "削除",
+    "taken": "服用済み",
+    "pending": "未服用",
+    "emptyState": "今日の予定された薬はありません。"
+  },
+  "history": {
+    "title": "服薬履歴",
+    "noRecords": "まだ記録がありません。",
+    "statusTaken": "服用",
+    "statusMissed": "飲み忘れ",
+    "statusSnoozed": "延期"
+  },
+  "careTeam": {
+    "title": "ケアチーム",
+    "addMember": "メンバーを追加",
+    "roleLabel": "役割",
+    "contactLabel": "連絡先",
+    "emptyState": "ケアチームのメンバーがいません。"
+  },
+  "storage": {
+    "previewWarningTitle": "ご注意:",
+    "previewWarningBody": "このプレビューは一時的なメモリを使用しています。薬や写真を永続的に保存するには、ファイルをご利用のブラウザで開いてください。"
+  }
+}

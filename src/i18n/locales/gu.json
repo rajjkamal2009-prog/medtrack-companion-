@@ -1,0 +1,37 @@
+{
+"appName": "MedTrack Companion",
+"tagline": "તમારો વ્યક્તિગત દવાનો અને રીમાઇન્ડર સાથી",
+"navigation": {
+"home": "મુખ્ય પૃષ્ઠ",
+"medications": "દવાઓ",
+"schedule": "સમયપત્રક",
+"history": "ઇતિહાસ",
+"settings": "સેટિંગ્સ",
+"profile": "પ્રોફાઇલ"
+},
+"medications": {
+"title": "દવાઓ",
+"addMedication": "દવા ઉમેરો",
+"editMedication": "દવા સંપાદિત કરો",
+"deleteMedication": "દવા કાઢી નાખો",
+"dosage": "માત્રા",
+"frequency": "આવર્તન",
+"notes": "નોંધો",
+"noMedications": "અત્યાર સુધી કોઈ દવા ઉમેરવામાં આવી નથી."
+},
+"reminders": {
+"title": "રીમાઇન્ડર્સ",
+"taken": "લીધેલ",
+"skipped": "છોડી દીધેલ",
+"snooze": "પછી માટે ટાળો",
+"dueNow": "અત્યારે લેવાનો સમય"
+},
+"common": {
+"save": "સંગ્રહ કરો",
+"cancel": "રદ કરો",
+"confirm": "પુષ્ટિ કરો",
+"loading": "લોડ થઈ રહ્યું છે...",
+"error": "કંઈક ભૂલ થઈ છે.",
+"search": "શોધો"
+}
+}

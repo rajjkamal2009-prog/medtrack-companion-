@@ -1,0 +1,27 @@
+
+
+
+[
+{
+"relation": [
+"delegate_permission/common.handle_all_urls"
+],
+"target": {
+"namespace": "android_app",
+"package_name": "app.vercel.medtrack_4al4bdngg_rajj4.twa",
+"sha256_cert_fingerprints": [
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.medtrack_4al4bdngg_rajj4.twa",
+      "sha256_cert_fingerprints":
+        ["14:76:6B:8C:DB:75:39:02:0E:50:79:C3:F5:EB:76:02:04:D8:64:5B:BC:D0:CA:64:3B:3C:0E:FB:7C:03:86:2E"]
+    }
+  }
+]
+]
+}
+}
+]

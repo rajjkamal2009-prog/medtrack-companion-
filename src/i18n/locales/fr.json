@@ -1,0 +1,74 @@
+{
+  "app": {
+    "name": "MedTrack",
+    "tagline": "Compagnon quotidien des médicaments",
+    "upgradedBadge": "MedTrack · Mis à jour",
+    "soundOn": "Son activé",
+    "soundOff": "Son désactivé",
+    "testReminder": "Tester le rappel",
+    "storageWarning": "Cet aperçu utilise une mémoire temporaire — ouvrez le fichier téléchargé dans Chrome या Safari afin que vos médicaments et photos restent enregistrés définitivement."
+  },
+  "nav": {
+    "today": "Aujourd'hui",
+    "history": "Historique",
+    "careTeam": "Équipe de soins",
+    "settings": "Paramètres"
+  },
+  "metrics": {
+    "streak": "Série de jours",
+    "streakCount": "{count} j",
+    "takenToday": "Pris aujourd'hui",
+    "progressRatio": "{taken}/{total}"
+  },
+  "reminders": {
+    "dueTitle": "Rappel : médicament à prendre",
+    "dismiss": "Ignorer",
+    "takeNow": "Prendre maintenant",
+    "snooze": "Reporter",
+    "markTaken": "Marquer comme pris"
+  },
+  "medications": {
+    "title": "Médicaments",
+    "addMedication": "Ajouter un médicament",
+    "editMedication": "Modifier le médicament",
+    "deleteMedication": "Supprimer le médicament",
+    "dosage": "Posologie",
+    "schedule": "Horaire",
+    "notes": "Notes",
+    "emptyState": "Aucun médicament prévu pour aujourd'hui.",
+    "status": {
+      "pending": "En attente",
+      "taken": "Pris",
+      "missed": "Manqué",
+      "skipped": "Ignoré"
+    }
+  },
+  "history": {
+    "title": "Historique des prises",
+    "emptyState": "Aucune prise enregistrée pour le moment.",
+    "filterAll": "Tout",
+    "filterTaken": "Pris",
+    "filterMissed": "Manqués"
+  },
+  "careTeam": {
+    "title": "Équipe de soins",
+    "addMember": "Ajouter un membre",
+    "emptyState": "Aucun contact d'équipe de soins ajouté.",
+    "roleDoctor": "Médecin",
+    "roleCaregiver": "Aidant",
+    "rolePharmacy": "Pharmacie"
+  },
+  "release": {
+    "playConsoleDraft": "Brouillon Google Play Console",
+    "androidRelease": "Version Android",
+    "deploymentUrl": "Déploiement Vercel",
+    "signingKey": "Clé de signature et SHA-1"
+  },
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "close": "Fermer",
+    "retry": "Réessayer"
+  }
+}

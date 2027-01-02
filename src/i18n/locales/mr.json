@@ -1,0 +1,37 @@
+{
+"appName": "MedTrack Companion",
+"tagline": "तुमचा वैयक्तिक औषध आणि आरोग्य साथीदार",
+"navigation": {
+"home": "मुख्यपृष्ठ",
+"medications": "औषधे",
+"schedule": "वेळापत्रक",
+"history": "इतिहास",
+"settings": "सेटिंग्ज",
+"profile": "प्रोफाइल"
+},
+"medications": {
+"title": "औषधे",
+"addMedication": "औषध जोडा",
+"editMedication": "औषध संपादित करा",
+"deleteMedication": "औषध हटवा",
+"dosage": "मात्रा",
+"frequency": "वारंवारता",
+"notes": "नोंदी",
+"noMedications": "अद्याप कोणतीही औषधे जोडलेली नाहीत."
+},
+"reminders": {
+"title": "स्मरणपत्रे",
+"taken": "घेतले",
+"skipped": "वगळले",
+"snooze": "पुढे ढकला",
+"dueNow": "आता घ्यायची वेळ"
+},
+"common": {
+"save": "जतन करा",
+"cancel": "रद्द करा",
+"confirm": "पुष्टी करा",
+"loading": "लोड होत आहे...",
+"error": "काहीतरी चूक झाली.",
+"search": "शोधा"
+}
+}

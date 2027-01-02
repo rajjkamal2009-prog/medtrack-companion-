@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "MedTrack Companion",
+    "tagline": "Stay on top of every dose, every day."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "medications": "Medications",
+    "reminders": "Reminders",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot password?"
+  },
+  "dashboard": {
+    "welcome": "Welcome back",
+    "todaysDoses": "Today's doses",
+    "upcomingReminders": "Upcoming reminders",
+    "adherenceScore": "Adherence score",
+    "noDosesScheduled": "No doses scheduled for today."
+  },
+  "medications": {
+    "title": "Medications",
+    "addMedication": "Add medication",
+    "editMedication": "Edit medication",
+    "deleteMedication": "Delete medication",
+    "name": "Medication name",
+    "dosage": "Dosage",
+    "frequency": "Frequency",
+    "instructions": "Instructions",
+    "refillReminder": "Refill reminder"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "markTaken": "Mark as taken",
+    "skipDose": "Skip dose",
+    "snooze": "Snooze",
+    "takenAt": "Taken at {time}",
+    "missed": "Missed",
+    "scheduled": "Scheduled"
+  },
+  "reports": {
+    "title": "Reports",
+    "exportPdf": "Export PDF",
+    "weeklySummary": "Weekly summary",
+    "monthlySummary": "Monthly summary",
+    "shareWithDoctor": "Share with doctor"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "selectLanguage": "Select language",
+    "notifications": "Notifications",
+    "darkMode": "Dark mode",
+    "privacy": "Privacy"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "confirm": "Confirm",
+    "back": "Back"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "networkError": "Network error. Check your connection and try again.",
+    "notFound": "The requested item could not be found.",
+    "invalidInput": "Please check your input and try again."
+  }
+}

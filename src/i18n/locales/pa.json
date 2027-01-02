@@ -1,0 +1,27 @@
+{
+"medications": {
+"title": "ਦਵਾਈਆਂ",
+"addMedication": "ਦਵਾਈ ਸ਼ਾਮਲ ਕਰੋ",
+"editMedication": "ਦਵਾਈ ਵਿੱਚ ਬਦਲਾਅ ਕਰੋ",
+"deleteMedication": "ਦਵਾਈ ਹਟਾਓ",
+"dosage": "ਖੁਰਾਕ",
+"frequency": "ਵਾਰਵਾਰਤਾ",
+"notes": "ਨੋਟਸ",
+"noMedications": "ਅਜੇ ਕੋਈ ਦਵਾਈਆਂ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤੀਆਂ ਗਈਆਂ।"
+},
+"reminders": {
+"title": "ਰੀਮਾਈਂਡਰ",
+"taken": "ਲਈ ਗਈ",
+"skipped": "ਛੱਡੀ ਗਈ",
+"snooze": "ਬਾਅਦ ਲਈ ਟਾਲੋ",
+"dueNow": "ਹੁਣ ਲੈਣ ਦਾ ਸਮਾਂ"
+},
+"common": {
+"save": "ਸੰਭਾਲੋ",
+"cancel": "ਰੱਦ ਕਰੋ",
+"confirm": "ਪੁਸ਼ਟੀ ਕਰੋ",
+"loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...",
+"error": "ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ।",
+"search": "ਖੋਜੋ"
+}
+}

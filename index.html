@@ -58,6 +58,76 @@
     .sos-pulse {
       animation: softPulse 2.4s infinite;
     }
+
+    button,
+    a[href^="tel:"],
+    a[href^="sms:"],
+    a[href^="https://wa.me/"] {
+      background-color: #172554 !important;
+      border-color: #334155 !important;
+      color: #fff !important;
+    }
+
+    a[href^="tel:"] *,
+    a[href^="sms:"] *,
+    a[href^="https://wa.me/"] * {
+      color: #fff !important;
+    }
+
+    button:hover,
+    a[href^="tel:"]:hover,
+    a[href^="sms:"]:hover,
+    a[href^="https://wa.me/"]:hover {
+      background-color: #0f172a !important;
+    }
+
+    button:focus-visible,
+    a[href^="tel:"]:focus-visible,
+    a[href^="sms:"]:focus-visible,
+    a[href^="https://wa.me/"]:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    input:not([type="hidden"]),
+    select,
+    textarea {
+      background-color: #0f172a !important;
+      border-color: #475569 !important;
+      color: #fff !important;
+      color-scheme: dark;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #cbd5e1 !important;
+      opacity: 1;
+    }
+
+    select option {
+      background-color: #0f172a;
+      color: #fff;
+    }
+
+    input[type="file"]::file-selector-button {
+      background-color: #172554;
+      border: 1px solid #64748b;
+      border-radius: 0.75rem;
+      color: #fff;
+      padding: 0.5rem 0.875rem;
+    }
+
+    input:not([type="hidden"]):focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -96,6 +166,9 @@
 
       <!-- Header Quick Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <select id="languageSelect" aria-label="Select language" title="Language" class="max-w-32 px-2 py-2 rounded-xl border border-stone-200 text-xs sm:text-sm font-semibold cursor-pointer">
+        </select>
+
         <button type="button" data-action="open-modal" data-target="musicModal" class="px-3 py-2 rounded-xl bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
           <span>🎵</span>
           <span class="hidden sm:inline">Music</span>
@@ -114,6 +187,8 @@
         <button type="button" id="syncOpenBtn" data-action="open-modal" data-target="syncModal" title="Sign in to sync across devices" class="px-3 py-2 rounded-xl bg-white hover:bg-stone-50 text-slate-700 border border-stone-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
           <span id="syncStatusDot" class="inline-block w-2 h-2 rounded-full bg-stone-300" aria-hidden="true"></span>
           <span id="syncStatusLabel">Sync</span>
+        <button type="button" id="notificationToggleBtn" data-action="enable-notifications" title="Enable browser notifications; keep MedTrack open for scheduled reminders" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-95 cursor-pointer">
+          Enable Alerts
         </button>
 
         <button type="button" data-action="test-reminder" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition active:scale-95 cursor-pointer">
@@ -130,6 +205,24 @@
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-20 space-y-5">
+
+    <!-- Live local-time watch -->
+    <section class="bg-teal-50 rounded-2xl px-4 py-3 border border-teal-200 shadow-sm flex items-center justify-between gap-3">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-widest text-teal-800">Local time</p>
+        <div class="flex items-center gap-2">
+          <svg aria-hidden="true" class="w-6 h-6 sm:w-7 sm:h-7 text-teal-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 2"></path>
+          </svg>
+          <time id="digitalWatch" role="timer" class="font-mono tabular-nums text-slate-950 text-2xl sm:text-3xl font-extrabold tracking-wider" aria-label="Current local time">--:--:--</time>
+        </div>
+      </div>
+      <div class="text-right">
+        <p id="digitalWatchDate" class="text-xs sm:text-sm font-semibold text-slate-700"></p>
+        <p class="text-[11px] text-slate-600">Device time</p>
+      </div>
+    </section>
 
     <!-- Warm Time-of-Day Blessing Banner -->
     <section class="bg-gradient-to-r from-tealbrand-50 via-white to-amber-50/70 rounded-2xl px-4 py-3 border border-tealbrand-200/80 shadow-2xs flex items-center justify-between gap-3">
@@ -276,6 +369,32 @@
 
     <!-- ==================== TAB 3: CARE TEAM ==================== -->
     <section id="tab-careteam" class="hidden space-y-4">
+      <section class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Your Profile</h2>
+          <p class="text-xs text-slate-600 mt-1">These details are saved only on this device. MedTrack does not have an account sign-in service.</p>
+        </div>
+        <form id="profileForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="profileLogin" class="block text-xs font-bold text-slate-700 mb-1">Login / username</label>
+              <input type="text" id="profileLogin" autocomplete="username" placeholder="Enter login or username" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-tealbrand-700" />
+            </div>
+            <div>
+              <label for="profileEmail" class="block text-xs font-bold text-slate-700 mb-1">Email ID</label>
+              <input type="email" id="profileEmail" autocomplete="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-tealbrand-700" />
+            </div>
+            <div>
+              <label for="profilePhone" class="block text-xs font-bold text-slate-700 mb-1">Phone number</label>
+              <input type="tel" id="profilePhone" autocomplete="tel" placeholder="Enter phone number" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-tealbrand-700" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-bold shadow-sm transition cursor-pointer">Save Profile</button>
+          </div>
+        </form>
+      </section>
+
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-extrabold text-slate-900">Care Team</h2>
@@ -696,7 +815,7 @@
         <p><strong>Optional Cloud Sync:</strong> If you choose to sign in with Google, your MedTrack data is stored in your private Google Firebase (Cloud Firestore) account space so it can sync across your devices. Only your signed-in account can read or change it. Sign out anytime to stop syncing.</p>
         <p><strong>2. Emergency SOS & Music Links:</strong> Tapping SOS contacts or external playlist links opens your device's native phone dialer, WhatsApp, or selected music app directly.</p>
         <p><strong>3. User Control:</strong> You can export a personal JSON backup, restore from a backup, or clear your stored history at any time from the History tab.</p>
-        <p><strong>4. Medical Disclaimer:</strong> MedTrack is a personal tracking tool and is not a substitute for professional medical advice, diagnosis, or treatment.</p>
+        <p><strong>7. Non-Medical Disclaimer:</strong> MedTrack Companion is for personal daily medication tracking and reminder purposes only and does not provide medical advice, diagnosis, or treatment. Always consult a qualified healthcare professional before starting, stopping, or changing any medication or dosage.</p>
       </div>
       <button type="button" data-action="close-modal" data-target="privacyModal" class="w-full py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-bold mt-2 cursor-pointer">Close</button>
     </div>
@@ -748,6 +867,13 @@
             const parsed = JSON.parse(raw);
             if (typeof parsed.voiceEnabled === 'undefined') {
               parsed.voiceEnabled = true;
+            }
+            if (!parsed.profile || typeof parsed.profile !== 'object') {
+              parsed.profile = {};
+            }
+            parsed.notificationsEnabled = parsed.notificationsEnabled === true;
+            if (!parsed.reminderAlerts || typeof parsed.reminderAlerts !== 'object') {
+              parsed.reminderAlerts = {};
             }
             return parsed;
           }
@@ -809,7 +935,10 @@
           lastStreakDate: '',
           medicines: [],
           history: [],
-          careTeam: []
+          careTeam: [],
+          profile: { login: '', email: '', phone: '' },
+          notificationsEnabled: false,
+          reminderAlerts: {}
         };
       }
 
@@ -841,26 +970,143 @@
           .replace(/'/g, '&#39;');
       }
 
-      function formatTime12h(time24) {
+      function formatLocalTime(time24) {
         if (!time24) return '';
-        const parts = time24.split(':');
-        let h = parseInt(parts[0], 10);
-        const m = parts[1] || '00';
-        const ampm = h >= 12 ? 'PM' : 'AM';
-        h = h % 12 || 12;
-        return `${h}:${m} ${ampm}`;
+        const [hours, minutes] = time24.split(':').map(Number);
+        const date = new Date();
+        date.setHours(hours, minutes || 0, 0, 0);
+        return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+      }
+
+      function getEffectiveSchedule(med) {
+        const today = getTodayDateStr();
+        if (med.delayDate && med.delayTime && med.delayDate >= today) {
+          return { date: med.delayDate, time: med.delayTime, delayed: true };
+        }
+        return { date: today, time: med.time, delayed: false };
+      }
+
+      function formatScheduleTime(schedule) {
+        const date = new Date(`${schedule.date}T${schedule.time || '00:00'}:00`);
+        const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+        if (schedule.date === getTodayDateStr()) return time;
+        const dateLabel = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date);
+        return `${dateLabel}, ${time}`;
+      }
+
+      function updateDigitalWatch() {
+        const now = new Date();
+        const clock = document.getElementById('digitalWatch');
+        const date = document.getElementById('digitalWatchDate');
+        if (clock) {
+          clock.textContent = new Intl.DateTimeFormat(undefined, {
+            hour: 'numeric',
+            minute: '2-digit',
+            second: '2-digit'
+          }).format(now);
+          clock.dateTime = now.toISOString();
+        }
+        if (date) {
+          date.textContent = new Intl.DateTimeFormat(undefined, {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          }).format(now);
+        }
       }
 
       function isMedicineDueNow(med) {
         const today = getTodayDateStr();
         if (med.takenDate === today) return false;
         if (simulatedDueIds.has(med.id)) return true;
-        if (!med.time) return false;
+        const schedule = getEffectiveSchedule(med);
+        if (!schedule.time || schedule.date !== today) return false;
         const now = new Date();
-        const [hh, mm] = med.time.split(':').map(Number);
+        const [hh, mm] = schedule.time.split(':').map(Number);
         const dueDate = new Date();
         dueDate.setHours(hh, mm, 0, 0);
         return now >= dueDate;
+      }
+
+      function createRecordId(prefix) {
+        const uniquePart = window.crypto && typeof window.crypto.randomUUID === 'function'
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        return `${prefix}-${uniquePart}`;
+      }
+
+      function renderNotificationControl() {
+        const button = document.getElementById('notificationToggleBtn');
+        if (!button) return;
+        if (!('Notification' in window)) {
+          button.textContent = 'Alerts Unavailable';
+          button.disabled = true;
+        } else if (Notification.permission === 'granted' && appState.notificationsEnabled) {
+          button.textContent = 'Alerts On';
+        } else if (Notification.permission === 'denied') {
+          button.textContent = 'Alerts Blocked';
+        } else {
+          button.textContent = 'Enable Alerts';
+        }
+      }
+
+      async function enableMedicationNotifications() {
+        if (!('Notification' in window)) {
+          showToast('This browser does not support medication notifications');
+          return;
+        }
+        if (!window.isSecureContext) {
+          showToast('Medication notifications require a secure HTTPS connection');
+          return;
+        }
+
+        const permission = await Notification.requestPermission();
+        appState.notificationsEnabled = permission === 'granted';
+        saveState();
+        renderNotificationControl();
+        showToast(permission === 'granted'
+          ? 'Medication alerts enabled while MedTrack is open'
+          : 'Notification permission was not granted');
+        if (permission === 'granted') checkMedicationReminders();
+      }
+
+      async function showMedicationNotification(med) {
+        const schedule = getEffectiveSchedule(med);
+        const options = {
+          body: `${med.dosage} • ${med.routine} • ${formatScheduleTime(schedule)}`,
+          vibrate: [200, 100, 200],
+          tag: `medtrack-${med.id}`,
+          data: { medicineId: med.id }
+        };
+        if ('serviceWorker' in navigator) {
+          const registration = await navigator.serviceWorker.ready;
+          await registration.showNotification(`Time for ${med.name}`, options);
+          return;
+        }
+        new Notification(`Time for ${med.name}`, options);
+      }
+
+      function checkMedicationReminders() {
+        if (!appState.notificationsEnabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+
+        const today = getTodayDateStr();
+        appState.reminderAlerts = appState.reminderAlerts || {};
+        const dueMedicines = appState.medicines.filter(med => {
+          const alertKey = `${today}:${med.id}`;
+          return isMedicineDueNow(med) && !appState.reminderAlerts[alertKey];
+        });
+        if (dueMedicines.length === 0) return;
+
+        dueMedicines.forEach(med => {
+          appState.reminderAlerts[`${today}:${med.id}`] = true;
+        });
+        saveState();
+        dueMedicines.forEach(med => {
+          showMedicationNotification(med).catch(() => {
+            showToast(`Could not display a reminder for ${med.name}`);
+          });
+        });
       }
 
       // Toast helper
@@ -962,14 +1208,18 @@
             return;
           }
           window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(text);
+          const locale = window.medtrackI18n?.getLocale() || document.documentElement.lang || 'en';
+          const spokenText = window.medtrackI18n?.translateMessage(text, locale) || text;
+          const utterance = new SpeechSynthesisUtterance(spokenText);
+          utterance.lang = locale;
           utterance.rate = 0.94;
           utterance.pitch = 1.02;
           utterance.volume = 1.0;
 
           const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
           const preferredVoice =
-            voices.find(v => /en-(IN|GB|US)/i.test(v.lang) && /female|google|natural|samantha|heera|veena/i.test(v.name)) ||
+            voices.find(v => v.lang.toLowerCase().startsWith(locale.toLowerCase()) && /female|google|natural|samantha|heera|veena/i.test(v.name)) ||
+            voices.find(v => v.lang.toLowerCase().startsWith(locale.toLowerCase())) ||
             voices.find(v => /en/i.test(v.lang));
           if (preferredVoice) {
             utterance.voice = preferredVoice;
@@ -1192,6 +1442,7 @@
         }
 
         med.takenDate = today;
+        med.takenAt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date());
         simulatedDueIds.delete(med.id);
 
         if (med.stock && !isNaN(parseInt(med.stock, 10))) {
@@ -1202,7 +1453,7 @@
         // Log entry to History
         const now = new Date();
         const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const dateStr = now.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+        const dateStr = now.toLocaleDateString(document.documentElement.lang || 'en', { day: 'numeric', month: 'short', year: 'numeric' });
         const histEntry = {
           id: 'hist-' + Date.now(),
           medName: med.name,
@@ -1240,6 +1491,22 @@
         document.getElementById('moodCheckinBanner').classList.remove('hidden');
 
         renderAll();
+      }
+
+      function delayMedicine(medId) {
+        const med = appState.medicines.find(item => item.id === medId);
+        if (!med || med.takenDate === getTodayDateStr()) return;
+
+        const schedule = getEffectiveSchedule(med);
+        const now = new Date();
+        const scheduledAt = new Date(`${schedule.date}T${schedule.time || '00:00'}:00`);
+        const delayedUntil = new Date(Math.max(now.getTime(), scheduledAt.getTime()) + 15 * 60 * 1000);
+        med.delayDate = `${delayedUntil.getFullYear()}-${String(delayedUntil.getMonth() + 1).padStart(2, '0')}-${String(delayedUntil.getDate()).padStart(2, '0')}`;
+        med.delayTime = `${String(delayedUntil.getHours()).padStart(2, '0')}:${String(delayedUntil.getMinutes()).padStart(2, '0')}`;
+        if (appState.reminderAlerts) delete appState.reminderAlerts[`${getTodayDateStr()}:${med.id}`];
+        saveState();
+        renderAll();
+        showToast(`Reminder delayed until ${formatScheduleTime(getEffectiveSchedule(med))}`);
       }
 
       function renderHeaderAndStats() {
@@ -1282,6 +1549,8 @@
             vBtn.classList.add('bg-stone-100', 'text-slate-500', 'border-stone-200');
           }
         }
+        renderNotificationControl();
+        updateDigitalWatch();
 
         // Tab counts
         document.getElementById('historyCountBadge').textContent = appState.history.length;
@@ -1290,7 +1559,7 @@
         // Today's formatted date
         const dLabel = document.getElementById('todayDateLabel');
         if (dLabel) {
-          dLabel.textContent = new Date().toLocaleDateString([], {
+          dLabel.textContent = new Date().toLocaleDateString(document.documentElement.lang || 'en', {
             weekday: 'long',
             day: 'numeric',
             month: 'long',
@@ -1315,17 +1584,41 @@
         badge.textContent = `${dueMeds.length} Due`;
         list.innerHTML = dueMeds
           .map(
-            med => `
+            med => {
+              const schedule = getEffectiveSchedule(med);
+              const caregivers = appState.careTeam.filter(member =>
+                member.role === 'Family Caregiver' && member.phone && /\d{5,}/.test(member.phone.replace(/\D/g, ''))
+              );
+              const message = `Medication reminder: It is time to take ${med.name} (${med.dosage}), scheduled for ${formatScheduleTime(schedule)}.`;
+              const encodedMessage = encodeURIComponent(message);
+              const sendLinks = caregivers.map(member => {
+                const smsPhone = member.phone.replace(/[^\d+]/g, '');
+                const whatsappPhone = member.phone.replace(/\D/g, '');
+                if (!whatsappPhone) return '';
+                return `
+                  <span class="text-xs text-slate-600">${escapeHtml(member.name)}:</span>
+                  <a href="https://wa.me/${whatsappPhone}?text=${encodedMessage}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-bold">WhatsApp</a>
+                  <a href="sms:${smsPhone}?body=${encodedMessage}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold">SMS</a>
+                `;
+              }).join('');
+              return `
             <div class="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-2 shadow-2xs">
               <div class="min-w-0">
                 <p class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(med.name)} <span class="text-xs font-semibold text-slate-500">(${escapeHtml(med.dosage)})</span></p>
-                <p class="text-xs text-amber-800 font-medium">${ROUTINE_ICONS[med.routine] || '💊'} ${escapeHtml(med.routine)} • ${formatTime12h(med.time)}</p>
+                <p class="text-xs text-amber-800 font-medium">${ROUTINE_ICONS[med.routine] || '💊'} ${escapeHtml(med.routine)} • ${formatScheduleTime(schedule)}</p>
               </div>
-              <button type="button" data-action="mark-taken" data-id="${med.id}" class="shrink-0 px-3.5 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-extrabold shadow-sm transition active:scale-95 cursor-pointer">
-                ✓ Mark Taken
-              </button>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <button type="button" data-action="delay-dose" data-id="${med.id}" class="px-2.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition cursor-pointer">+15 min</button>
+                <button type="button" data-action="mark-taken" data-id="${med.id}" class="px-3.5 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-extrabold shadow-sm transition active:scale-95 cursor-pointer">
+                  ✓ Mark Taken
+                </button>
+              </div>
             </div>
-          `
+            ${sendLinks
+              ? `<div class="flex flex-wrap items-center gap-2 pl-2">${sendLinks}</div>`
+              : '<p class="pl-2 text-xs text-slate-600">Add a Family Caregiver with a phone number in Care Team to send this reminder by WhatsApp or SMS.</p>'}
+          `;
+            }
           )
           .join('');
       }
@@ -1362,6 +1655,8 @@
           .map(med => {
             const isTaken = med.takenDate === today;
             const isDue = !isTaken && isMedicineDueNow(med);
+            const schedule = getEffectiveSchedule(med);
+            const scheduleLabel = formatScheduleTime(schedule);
             const isConfirmingDel = pendingDeleteMedId === med.id;
             const routineIcon = ROUTINE_ICONS[med.routine] || '💊';
 
@@ -1386,7 +1681,7 @@
                         </span>
                       </div>
                       <p class="text-xs font-semibold text-slate-600 mt-0.5">
-                        ${escapeHtml(med.dosage)} • <span class="text-slate-800 font-bold">${formatTime12h(med.time)}</span>
+                        ${escapeHtml(med.dosage)} • <span class="text-slate-800 font-bold">${schedule.delayed ? `Delayed to ${scheduleLabel}` : `Scheduled ${formatLocalTime(med.time)}`}${isTaken ? ` · Taken at ${escapeHtml(med.takenAt || 'today')}` : ''}</span>
                         ${med.stock !== '' && med.stock !== undefined ? ` • <span class="text-amber-700 font-bold">${escapeHtml(med.stock)} left</span>` : ''}
                       </p>
 
@@ -1444,7 +1739,7 @@
                 <!-- Card Bottom Action Bar (No duplicate Mark Taken if already in Due Banner) -->
                 <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2">
                   <span class="text-xs font-semibold ${isTaken ? 'text-tealbrand-700' : isDue ? 'text-amber-700' : 'text-slate-400'}">
-                    ${isTaken ? '✅ Taken today' : isDue ? '⏰ Due in Reminder Banner above' : '⏳ Scheduled for ' + formatTime12h(med.time)}
+                    ${isTaken ? `✅ Taken at ${escapeHtml(med.takenAt || 'today')}` : isDue ? '⏰ Due in Reminder Banner above' : schedule.delayed ? '⏳ Delayed until ' + scheduleLabel : '⏳ Scheduled for ' + formatLocalTime(med.time)}
                   </span>
 
                   ${
@@ -1452,7 +1747,7 @@
                       ? `<button type="button" data-action="undo-taken" data-id="${med.id}" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-600 text-xs font-bold cursor-pointer">Undo</button>`
                       : isDue
                       ? `<span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">Tap Above ↑</span>`
-                      : `<button type="button" data-action="mark-taken" data-id="${med.id}" class="px-4 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-extrabold shadow-xs transition active:scale-95 cursor-pointer">✓ Mark Taken</button>`
+                      : `<div class="flex items-center gap-1.5"><button type="button" data-action="delay-dose" data-id="${med.id}" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer">+15 min</button><button type="button" data-action="mark-taken" data-id="${med.id}" class="px-4 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-extrabold shadow-xs transition active:scale-95 cursor-pointer">✓ Mark Taken</button></div>`
                   }
                 </div>
               </article>
@@ -1602,6 +1897,14 @@
         renderScheduleList();
         renderHistoryList();
         renderCareTeamList();
+        renderUserProfile();
+      }
+
+      function renderUserProfile() {
+        const profile = appState.profile || {};
+        document.getElementById('profileLogin').value = profile.login || '';
+        document.getElementById('profileEmail').value = profile.email || '';
+        document.getElementById('profilePhone').value = profile.phone || '';
       }
 
       // Global Event Delegation for all buttons
@@ -1703,6 +2006,7 @@
               simulatedDueIds.add(firstUntaken.id);
               renderDueBanner();
               renderScheduleList();
+              checkMedicationReminders();
               playChimeSound();
               setTimeout(() => {
                 speakGreeting(`Reminder: Time for your ${firstUntaken.name}. ${tod.shortSalutation} God bless you.`);
@@ -1721,6 +2025,13 @@
               }, 750);
               showToast('All medicines for today are already taken!');
             }
+            break;
+          }
+
+          case 'enable-notifications': {
+            enableMedicationNotifications().catch(() => {
+              showToast('Could not enable medication notifications');
+            });
             break;
           }
 
@@ -1805,10 +2116,16 @@
             break;
           }
 
+          case 'delay-dose': {
+            delayMedicine(btn.getAttribute('data-id'));
+            break;
+          }
+
           case 'undo-taken': {
             const med = appState.medicines.find(m => m.id === btn.getAttribute('data-id'));
             if (med) {
               med.takenDate = '';
+              delete med.takenAt;
               saveState();
               renderAll();
               showToast('Dose reset to scheduled');
@@ -1944,11 +2261,26 @@
       }
 
       function bindFormAndInputListeners() {
+        const profileForm = document.getElementById('profileForm');
+        if (profileForm) {
+          profileForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            appState.profile = {
+              login: document.getElementById('profileLogin').value.trim(),
+              email: document.getElementById('profileEmail').value.trim(),
+              phone: document.getElementById('profilePhone').value.trim()
+            };
+            saveState();
+            showToast('Profile saved on this device');
+          });
+        }
+
         // Medicine Add/Edit Form Submit
         const medForm = document.getElementById('medicineForm');
         if (medForm) {
           medForm.addEventListener('submit', function (e) {
             e.preventDefault();
+            if (!medForm.reportValidity()) return;
             const editId = document.getElementById('editMedId').value;
             const name = document.getElementById('medName').value.trim();
             const dosage = document.getElementById('medDosage').value.trim();
@@ -1964,28 +2296,33 @@
             const storePhone = document.getElementById('medStorePhone').value.trim();
             const storePhoto = document.getElementById('storePhotoData').value;
 
-            if (!name || !dosage) return;
+            if (!name || !dosage || !routine || !time) {
+              showToast('Enter the medicine name, dosage, routine, and reminder time');
+              return;
+            }
 
             if (editId) {
               const med = appState.medicines.find(m => m.id === editId);
-              if (med) {
-                med.name = name;
-                med.dosage = dosage;
-                med.routine = routine;
-                med.time = time;
-                med.stock = stock;
-                med.notes = notes;
-                med.photo = photo;
-                med.doctorName = doctorName;
-                med.doctorPhone = doctorPhone;
-                med.doctorPhoto = doctorPhoto;
-                med.storeName = storeName;
-                med.storePhone = storePhone;
-                med.storePhoto = storePhoto;
+              if (!med) {
+                showToast('Could not find the medicine to update');
+                return;
               }
+              med.name = name;
+              med.dosage = dosage;
+              med.routine = routine;
+              med.time = time;
+              med.stock = stock;
+              med.notes = notes;
+              med.photo = photo;
+              med.doctorName = doctorName;
+              med.doctorPhone = doctorPhone;
+              med.doctorPhoto = doctorPhoto;
+              med.storeName = storeName;
+              med.storePhone = storePhone;
+              med.storePhoto = storePhoto;
             } else {
               appState.medicines.push({
-                id: 'med-' + Date.now(),
+                id: createRecordId('med'),
                 name,
                 dosage,
                 routine,
@@ -2019,6 +2356,7 @@
         if (careForm) {
           careForm.addEventListener('submit', function (e) {
             e.preventDefault();
+            if (!careForm.reportValidity()) return;
             const editId = document.getElementById('editCareId').value;
             const role = document.getElementById('careRole').value;
             const name = document.getElementById('careName').value.trim();
@@ -2026,20 +2364,25 @@
             const note = document.getElementById('careNote').value.trim();
             const photo = document.getElementById('carePhotoData').value;
 
-            if (!name || !phone) return;
+            if (!name || !phone) {
+              showToast('Enter a name and contact number');
+              return;
+            }
 
             if (editId) {
               const member = appState.careTeam.find(c => c.id === editId);
-              if (member) {
-                member.role = role;
-                member.name = name;
-                member.phone = phone;
-                member.note = note;
-                member.photo = photo;
+              if (!member) {
+                showToast('Could not find the Care Team member to update');
+                return;
               }
+              member.role = role;
+              member.name = name;
+              member.phone = phone;
+              member.note = note;
+              member.photo = photo;
             } else {
               appState.careTeam.push({
-                id: 'care-' + Date.now(),
+                id: createRecordId('care'),
                 role,
                 name,
                 phone,
@@ -2137,7 +2480,18 @@
                     lastStreakDate: parsed.lastStreakDate || '',
                     medicines: parsed.medicines,
                     history: Array.isArray(parsed.history) ? parsed.history : [],
-                    careTeam: Array.isArray(parsed.careTeam) ? parsed.careTeam : []
+                    careTeam: Array.isArray(parsed.careTeam) ? parsed.careTeam : [],
+                    profile: parsed.profile && typeof parsed.profile === 'object'
+                      ? {
+                          login: typeof parsed.profile.login === 'string' ? parsed.profile.login : '',
+                          email: typeof parsed.profile.email === 'string' ? parsed.profile.email : '',
+                          phone: typeof parsed.profile.phone === 'string' ? parsed.profile.phone : ''
+                        }
+                      : { login: '', email: '', phone: '' },
+                    notificationsEnabled: parsed.notificationsEnabled === true,
+                    reminderAlerts: parsed.reminderAlerts && typeof parsed.reminderAlerts === 'object'
+                      ? parsed.reminderAlerts
+                      : {}
                   };
                   saveState();
                   renderAll();
@@ -2158,8 +2512,18 @@
         createSafetySnapshot();
         setupPwaIconsAndServiceWorker();
         document.addEventListener('click', handleGlobalClick);
+        document.addEventListener('visibilitychange', checkMedicationReminders);
+        navigator.serviceWorker?.addEventListener('message', event => {
+          if (event.data?.type !== 'medtrack-reminder-click') return;
+          const med = appState.medicines.find(item => item.id === event.data.medicineId);
+          if (med) showToast(`Reminder: Time for ${med.name}`);
+          document.getElementById('dueBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
         bindFormAndInputListeners();
         renderAll();
+        checkMedicationReminders();
+        window.setInterval(updateDigitalWatch, 1000);
+        window.setInterval(checkMedicationReminders, 30000);
       }
 
       // Generate 192x192 & 512x512 MedTrack Christ-halo app icons on offscreen Canvas,
@@ -2352,5 +2716,9 @@
     })();
   </script>
   <script type="module" src="/src/sync.js"></script>
+  <script type="module">
+    import { initializeI18n } from './src/src/i18n/runtime.js';
+    initializeI18n(document.getElementById('languageSelect'));
+  </script>
 </body>
 </html>

@@ -23,7 +23,9 @@ app.innerHTML = `
     .metric { margin-top: 14px; font-size: 28px; font-weight: 750; }
     .wide { grid-column: span 2; }
     .empty { min-height: 170px; display: grid; place-items: center; text-align: center; color: #73829a; border: 2px dashed #dde5ef; border-radius: 14px; }
-    .button { border: 0; border-radius: 10px; background: #2457d6; color: white; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+    button, [role="tab"] { border: 0; border-radius: 10px; background: #173b8f; color: #fff; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+    button:hover, [role="tab"]:hover { background: #102f73; }
+    button:focus-visible, [role="tab"]:focus-visible { outline: 3px solid #183153; outline-offset: 3px; }
     @media (max-width: 720px) {
       .grid { grid-template-columns: 1fr; }
       .wide { grid-column: auto; }
@@ -35,7 +37,7 @@ app.innerHTML = `
       <div class="brand">
         <div class="brand-mark">+</div>
         <div>
-          <h1>MedTrack Companion</h1>
+          <select id="language-select" aria-label="Select Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="raj">राजस्थानी</option><option value="ml">മലയാളം</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option><option value="fr">Français</option><option value="ja">日本語</option><option value="ru">Русский</option></select>
           <p>Your daily medication companion</p>
         </div>
       </div>
@@ -77,3 +79,8 @@ app.innerHTML = `
 document.querySelector('#add-medication')?.addEventListener('click', () => {
   alert('Medication setup is ready to be added.');
 });
+
+document.getElementById('language-select')?.addEventListener('change', (event) => {
+  console.log('Language Selected:', event.target.value);
+});
+

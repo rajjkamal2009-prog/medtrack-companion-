@@ -15,6 +15,22 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('notificationclick', (event) => {
+  const medicineId = event.notification.data && event.notification.data.medicineId;
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const appClient = clients.find((client) => new URL(client.url).origin === self.location.origin);
+      if (appClient) {
+        appClient.focus();
+        appClient.postMessage({ type: 'medtrack-reminder-click', medicineId });
+        return;
+      }
+      return self.clients.openWindow('./');
+    })
+  );
+});
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   // Leave Firebase Auth, Firestore streaming, and other cross-origin requests to the network.
