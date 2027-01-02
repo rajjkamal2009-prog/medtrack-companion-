@@ -986,6 +986,23 @@
         return { date: today, time: med.time, delayed: false };
       }
 
+      function createGoogleCalendarUrl(med) {
+        const schedule = getEffectiveSchedule(med);
+        const start = new Date(`${schedule.date}T${schedule.time || '09:00'}:00`);
+        const end = new Date(start.getTime() + 15 * 60 * 1000);
+        const formatDate = date => {
+          const pad = value => String(value).padStart(2, '0');
+          return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}T${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+        };
+        const params = new URLSearchParams({
+          action: 'TEMPLATE',
+          text: `${med.name} (${med.dosage})`,
+          dates: `${formatDate(start)}/${formatDate(end)}`,
+          details: `${med.dosage} • ${med.routine}`
+        });
+        return `https://calendar.google.com/calendar/render?${params}`;
+      }
+
       function formatScheduleTime(schedule) {
         const date = new Date(`${schedule.date}T${schedule.time || '00:00'}:00`);
         const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
@@ -1693,8 +1710,11 @@
                     </div>
                   </div>
 
-                  <!-- Neat Top-Right Action Row: Quick Camera, Edit, Two-Tap Delete -->
+                  <!-- Neat Top-Right Action Row: Calendar, Quick Camera, Edit, Delete -->
                   <div class="flex items-center gap-1 shrink-0">
+                    <a href="${escapeHtml(createGoogleCalendarUrl(med))}" target="_blank" rel="noopener noreferrer" title="Add ${escapeHtml(med.name)} to Google Calendar" aria-label="Add ${escapeHtml(med.name)} to Google Calendar" class="w-8 h-8 rounded-xl text-sm flex items-center justify-center text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition active:scale-95">
+                      📅
+                    </a>
                     <button type="button" data-action="quick-cam-med" data-id="${med.id}" title="Snap or upload strip photo" aria-label="Quick Camera" class="w-8 h-8 rounded-xl text-sm flex items-center justify-center text-tealbrand-700 bg-tealbrand-50/80 hover:bg-tealbrand-100 border border-tealbrand-200/80 transition active:scale-95 cursor-pointer">
                       📷
                     </button>
